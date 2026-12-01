@@ -1,0 +1,20 @@
+{
+  "features": {
+    "gch": [
+      {"hsv_bins": [8, 4, 4]},
+      {"hsv_bins": [12, 4, 4]},
+      {"hsv_bins": [16, 4, 4]}
+    ],
+    "rch": [
+      {"hsv_bins": [8, 4, 4], "regions": 2},
+      {"hsv_bins": [8, 4, 4], "regions": 3},
+      {"hsv_bins": [8, 4, 4], "regions": 4}
+    ],
+    "tp": [{"slices": 64}, {"slices": 128}, {"slices": 256}],
+    "lbp": [{"lower_fraction": [1, 2]}, {"lower_fraction": [2, 3]}]
+  },
+  "weight_step": 0.1,
+  "coordinate_rounds": 2,
+  "shortlist_per_feature": 2,
+  "search_note": "Single-feature screening followed by weight grid search and coordinate refinement. This is not an exhaustive search of every joint parameter combination."
+}

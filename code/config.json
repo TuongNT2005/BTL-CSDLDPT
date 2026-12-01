@@ -1,0 +1,22 @@
+{
+  "name": "C07231",
+  "preprocessing": {
+    "white_threshold": 240,
+    "close_kernel": 7
+  },
+  "features": {
+    "gch": { "hsv_bins": [12, 4, 4] },
+    "rch": { "hsv_bins": [8, 4, 4], "regions": 3 },
+    "tp": { "slices": 64 },
+    "lbp": { "lower_fraction": [2, 3] }
+  },
+  "weights": {
+    "gch": 0.1,
+    "rch": 0.1,
+    "tp": 0.4,
+    "lbp": 0.4
+  },
+  "search": {
+    "top_k": 5
+  }
+}

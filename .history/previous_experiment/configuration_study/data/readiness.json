@@ -1,0 +1,27 @@
+{
+  "gallery_count": 735,
+  "query_count": 100,
+  "split_counts": {
+    "dev_external": 28,
+    "dev_internal": 42,
+    "test_external": 12,
+    "test_internal": 18
+  },
+  "required_labels": {
+    "dev": 51408,
+    "test": 22032,
+    "all": 73440
+  },
+  "dataset_fingerprint": "c5c1605d9c781870617ed975ff96ce891e54d143169a41693980682ace469f7a",
+  "relevance_status": "complete_ai_provisional",
+  "completed_labels": 73440,
+  "reference_provenance": {
+    "assessor_type_counts": {
+      "ai_model_estimate": 73248,
+      "ai_visual_review": 192
+    },
+    "contains_ai_labels": true,
+    "contains_ai_estimates": true,
+    "interpretation": "Provisional agreement with AI reference; not validated against human judgments."
+  }
+}

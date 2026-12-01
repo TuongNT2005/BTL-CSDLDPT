@@ -1,0 +1,126 @@
+{
+  "reference_kind": "ai_estimated_provisional",
+  "is_human_ground_truth": false,
+  "single_ai_assessor": true,
+  "pair_count": 73440,
+  "direct_visual_pair_count": 192,
+  "estimated_pair_count": 73248,
+  "grade_distribution": {
+    "3": 442,
+    "2": 17554,
+    "1": 54067,
+    "0": 1377
+  },
+  "thresholds": [
+    0.37563803791999817,
+    0.7983261346817017,
+    0.9219345450401306
+  ],
+  "threshold_fit": "Minimum ordinal squared error on dev AI visual reviews",
+  "thresholds_calibrated_on": "dev_only",
+  "test_grades_used_for_calibration": false,
+  "calibration_query_ids": [
+    "Q001",
+    "Q019",
+    "Q024",
+    "Q025",
+    "Q026",
+    "Q038",
+    "Q056",
+    "Q075",
+    "Q082",
+    "Q087",
+    "Q096",
+    "Q099"
+  ],
+  "in_sample_agreement": {
+    "count": 192,
+    "exact_agreement": 0.6458333333333334,
+    "within_one_grade": 0.9895833333333334,
+    "mean_absolute_error": 0.3645833333333333,
+    "confusion_rows_visual_columns_estimated": [
+      [
+        11,
+        20,
+        2,
+        0
+      ],
+      [
+        2,
+        78,
+        7,
+        0
+      ],
+      [
+        0,
+        35,
+        30,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        5
+      ]
+    ]
+  },
+  "leave_one_query_out_agreement": {
+    "count": 192,
+    "exact_agreement": 0.6302083333333334,
+    "within_one_grade": 0.9791666666666666,
+    "mean_absolute_error": 0.390625,
+    "confusion_rows_visual_columns_estimated": [
+      [
+        11,
+        19,
+        3,
+        0
+      ],
+      [
+        2,
+        77,
+        7,
+        1
+      ],
+      [
+        0,
+        36,
+        28,
+        2
+      ],
+      [
+        0,
+        0,
+        1,
+        5
+      ]
+    ]
+  },
+  "model": {
+    "model": "Xenova/dinov2-small",
+    "revision": "c2bb04a51fab207c420665f1946016107bffc701",
+    "upstream": "facebook/dinov2-small",
+    "model_sha256": "3afdc8bc63b50558d6e5770f5b799bb82455c2311183a2de43803f343a29d917",
+    "input": "RGB whole image letterbox 224 square, ImageNet normalization",
+    "representation": "L2-normalized pooler_output (CLS), cosine similarity",
+    "runtime": "onnxruntime 1.20.1",
+    "model_file": "onnx/model_quantized.onnx",
+    "dataset_fingerprint": "c5c1605d9c781870617ed975ff96ce891e54d143169a41693980682ace469f7a",
+    "seconds": 89.16412890003994
+  },
+  "rubric": {
+    "0": "Very little overall resemblance",
+    "1": "Some resemblance; low overall similarity",
+    "2": "Clearly similar overall; relevant",
+    "3": "Very similar overall"
+  },
+  "limitations": [
+    "Only calibration pairs were directly examined; all other pair grades are model estimates.",
+    "Teacher is separate from GCH/RCH/TP/LBP, but can have correlated errors and visual biases.",
+    "No independent human assessor or human validation has been performed.",
+    "Tuning and test results measure agreement with this AI reference, not proven user satisfaction."
+  ],
+  "calibration_fingerprint": "73b9e01894c67a7381c42ee1420b6fec27fa57656e1ad87ab0b775cba0ec69d4",
+  "relevance_csv_sha256": "da08728fbacb54db5b6126725e36355869ce747f84ce9e22c1384a883bfb49b4"
+}

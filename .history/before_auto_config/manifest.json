@@ -1,0 +1,16 @@
+{
+  "README.md": "e6e13f19342d38d1627b57988a220cf8e924a669863c3b12d0f484e30aeb746a",
+  "code\\app.py": "ec04dc5b160c2da691776f0bda2669d5c256f8d54f99a158eb819fba2b2c5b79",
+  "code\\build_database.py": "b3f37a38fa521a841d3c6f5af2605638bba34a6636105edbbc412e1c0e6b6bd8",
+  "code\\cbir_config.py": "d8bbc69ae526c9f6211b4beef010272fbb4b4ab0a3e29cfdbcac599708fcd40e",
+  "code\\database.py": "e7f81dd837e39fb99591d93f413ab241c3b24627f7856fba84b8b05bbb1da472",
+  "code\\evaluate_system.py": "26b4e7e6263f4e8b2a093c07f4aea102eff1989e08bd90781a498223498f378c",
+  "code\\feature_extractor.py": "36b2736b19f5a0a29b2264ad78ed3e8855cd955fd9e01ae8f4798544bba434dc",
+  "code\\preprocessor.py": "550341441b0829be5fb148992af3be665a4d482c2099ff795c32abbbecdc1612",
+  "code\\README.md": "2ac0e1aec9883617aeded575fae01722ba414cac6b87b51e1f7046dfb0938375",
+  "code\\run_app.bat": "11f6adc26b45300f757227b4d5eea82c911815726f4b627a5ca5ddfb90a74252",
+  "code\\search_engine.py": "6db2e456d42ec1ae7fd11df7173bf6c959e9c5ff426a109d01ab130e990e057c",
+  "code\\test_query.py": "26af3acdf81e45feb265ed7f1df74e429e6b5a9b60d80c8b24f1986bc02353df",
+  "code\\wine_database.db": "2092e4ba9928d742380152f6feea6715ade5005253996979661e7f58e3dca94c",
+  "code\\tests\\test_C03451.py": "1f23eeafcf251ff393ad8827de86e104b7e5038e259a24473479958c5940b8e2"
+}

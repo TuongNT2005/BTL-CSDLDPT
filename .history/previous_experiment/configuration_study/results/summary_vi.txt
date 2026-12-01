@@ -1,0 +1,62 @@
+KẾT QUẢ CHẤM AI VÀ THỬ CẤU HÌNH CBIR — 29/11/2026
+
+1. Điểm tham chiếu
+Đã điền 73.440 cặp hợp lệ cho 100 truy vấn và 735 ảnh kho; loại ảnh tự khớp.
+192 cặp được trợ lý AI xem trực tiếp. 73.248 cặp còn lại được ước lượng bằng
+DINOv2-S với ngưỡng 0–3 hiệu chỉnh từ các nhận xét AI thuộc tập dev.
+
+CSV: data/relevance.csv. Cột query_filename/candidate_filename giúp tra ảnh;
+assessor_type và review_status phân biệt điểm trực tiếp với điểm ước lượng.
+Toàn bộ điểm là tham chiếu AI tạm thời, chưa được người thật xác nhận.
+
+2. Độ phù hợp của điểm ước lượng
+Kiểm tra bỏ từng truy vấn hiệu chỉnh: trùng mức 63,0%; lệch không quá một mức
+97,9%. Mức 1 và 2 còn dễ bị lẫn. Tập hiệu chỉnh có 192 cặp được chọn bao phủ
+nhiều mức tương đồng, không phải mẫu ngẫu nhiên đại diện cho toàn bộ 73.440 cặp.
+Không diễn giải 63,0% thành độ chính xác cho toàn kho hay cho người dùng thực.
+
+3. Cấu hình tốt nhất trong phạm vi đã thử
+Đã thử 15.444 tổ hợp trong lưới, cộng 2 đối chứng ngoài lưới = 15.446 ứng viên.
+Chọn trên 70 truy vấn dev, không dùng điểm test để chọn tham số.
+
+GCH: HSV [8,4,4]; trọng số 0,0.
+RCH: HSV [8,4,4], 3 vùng; trọng số 0,1.
+TP: 64 lát; trọng số 0,7.
+LBP: nửa dưới chai; trọng số 0,2.
+
+Lưu tại results/best_config.json. Trọng số GCH bằng 0 chỉ là kết quả trong
+lưới và bộ tham chiếu này; không chứng minh màu toàn cục luôn vô ích.
+
+4. Chỉ số trên 30 truy vấn test với điểm tham chiếu AI
+                         Cấu hình gốc       Cấu hình chọn
+nDCG@5                   0,7190             0,7633
+P@5                      0,7200             0,7467
+P@10                     0,6867             0,7300
+P@20                     0,6233             0,6817
+
+nDCG@5 nội bộ (18 query)  0,6953             0,7851
+nDCG@5 ngoài (12 query)   0,7546             0,7305
+
+Trung bình chung tăng nhưng riêng ảnh ngoài giảm; chưa có bằng chứng cấu hình
+chọn tốt hơn cho mọi nhóm truy vấn. Không tiếp tục sửa cấu hình theo test.
+Các chỉ số hiện đo mức khớp với nhãn AI, chưa chứng minh chất lượng theo người thật.
+
+5. Dọn dữ liệu
+Xóa 735 ảnh root trùng byte sau khi xác minh bản gốc trong thư mục con còn đủ
+và CSDL đang dùng các đường dẫn đó. Gom các bảng ảnh xem trước vào ZIP bằng chứng.
+Xóa cache bytecode, bản xem trước tạm, thư mục tải trung gian và CSV xuất trùng.
+Giữ nguyên mã demo, CSDL, báo cáo, 735 ảnh duy nhất, 100 ảnh query và 40 tệp nguồn tải về.
+Danh sách chi tiết: results/cleanup_log.json.
+
+6. Chạy lại
+python run.py validate-labels
+python run.py tune
+python run.py evaluate --output-dir results/test_selected
+python run.py evaluate --profile configs/baseline.json --output-dir results/test_baseline
+
+Để chấm lại AI: python tools/ai_reference.py grade (cache embedding đã có).
+Muốn tải lại mô hình và tạo embedding: cài requirements-ai.txt rồi chạy
+python tools/ai_reference.py embed. Mã/phiên bản mô hình và nhận xét trực quan được lưu
+trong data/ai_grading/. Báo cáo kiểm thử/kiểm tra tính nguyên vẹn: results/verification.json.
+
+Ghi chú phần nháp: bộ phê duyệt tự động từ chối xóa thêm work/ai_grading với lý do blocked by policy. Thư mục nháp này còn lại; không ảnh hưởng các kết quả trên.

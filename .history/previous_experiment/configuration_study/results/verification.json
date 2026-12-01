@@ -1,0 +1,341 @@
+{
+  "date_local": "2026-11-29",
+  "unit_tests": {
+    "passed": 28,
+    "failed": 0
+  },
+  "program_fingerprint": "058acf95bc4ea52516d9f8758528d1eb335da0742d22328f46768dd69b1a89d1",
+  "all_reference_rows_valid": 73440,
+  "gallery_count": 735,
+  "query_count": 100,
+  "original_files_unchanged": {
+    "D:\\project\\BTL-CSDLDPT\\code\\app.py": true,
+    "D:\\project\\BTL-CSDLDPT\\code\\build_database.py": true,
+    "D:\\project\\BTL-CSDLDPT\\code\\database.py": true,
+    "D:\\project\\BTL-CSDLDPT\\code\\evaluate_system.py": true,
+    "D:\\project\\BTL-CSDLDPT\\code\\feature_extractor.py": true,
+    "D:\\project\\BTL-CSDLDPT\\code\\preprocessor.py": true,
+    "D:\\project\\BTL-CSDLDPT\\code\\search_engine.py": true,
+    "D:\\project\\BTL-CSDLDPT\\code\\test_query.py": true,
+    "D:\\project\\BTL-CSDLDPT\\code\\wine_database.db": true
+  },
+  "database_image_paths_checked": 735,
+  "all_database_image_files_exist": true,
+  "legacy_parity": {
+    "passed": true,
+    "sample_count": 12,
+    "tolerance": 2e-06,
+    "max_abs_similarity_error": {
+      "gch": 0.0,
+      "rch": 0.0,
+      "tp": 0.0,
+      "lbp": 0.0
+    },
+    "max_abs_fused_error": 0.0,
+    "images": [
+      {
+        "path": "wine_images/Champagne/champ_leg7.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/White wine/wine_tes2023.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/Port/port_tay2009v1.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/White wine/wine_sai2024.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/White wine/wine_ego2020v6.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/Champagne/champ_deu2020.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/White wine/wine_mas2021v2.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/Sherry/sherry_gon.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/White wine/wine_boh1.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/Champagne/champ_reg4.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/Champagne/champ_bor3.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      },
+      {
+        "path": "wine_images/White wine/wine_cuv2022.jpg",
+        "mask_equal": true,
+        "bbox_equal": true,
+        "max_abs_vector_error": {
+          "gch": 0.0,
+          "rch": 0.0,
+          "tp": 0.0,
+          "lbp": 0.0
+        }
+      }
+    ],
+    "legacy_files_sha256": {
+      "feature_extractor.py": "b0c4347dcdf812ee7b55193858ca958c43b29784edb9291dbbca41b04173c71c",
+      "preprocessor.py": "ff521ab4b08d59a373ae03a5d96a59f391e62dbe3b203a590d9a17863ff07890",
+      "search_engine.py": "e045e15218952229092d825b2e69b2db3202bdd3421a4e1d00f25ff80e2f4ab9",
+      "database.py": "c879c5d09a27df3861f01813520cd2a9dda47f011a54384cdefd105adac8d616"
+    },
+    "database_constructed_or_modified": false,
+    "ranking_note": "Only features/scores are compared. New ranking uses stable candidate-ID tie order and excludes self before ranking."
+  },
+  "grading_report": {
+    "reference_kind": "ai_estimated_provisional",
+    "is_human_ground_truth": false,
+    "single_ai_assessor": true,
+    "pair_count": 73440,
+    "direct_visual_pair_count": 192,
+    "estimated_pair_count": 73248,
+    "grade_distribution": {
+      "3": 442,
+      "2": 17554,
+      "1": 54067,
+      "0": 1377
+    },
+    "thresholds": [
+      0.37563803791999817,
+      0.7983261346817017,
+      0.9219345450401306
+    ],
+    "threshold_fit": "Minimum ordinal squared error on dev AI visual reviews",
+    "thresholds_calibrated_on": "dev_only",
+    "test_grades_used_for_calibration": false,
+    "calibration_query_ids": [
+      "Q001",
+      "Q019",
+      "Q024",
+      "Q025",
+      "Q026",
+      "Q038",
+      "Q056",
+      "Q075",
+      "Q082",
+      "Q087",
+      "Q096",
+      "Q099"
+    ],
+    "in_sample_agreement": {
+      "count": 192,
+      "exact_agreement": 0.6458333333333334,
+      "within_one_grade": 0.9895833333333334,
+      "mean_absolute_error": 0.3645833333333333,
+      "confusion_rows_visual_columns_estimated": [
+        [
+          11,
+          20,
+          2,
+          0
+        ],
+        [
+          2,
+          78,
+          7,
+          0
+        ],
+        [
+          0,
+          35,
+          30,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          5
+        ]
+      ]
+    },
+    "leave_one_query_out_agreement": {
+      "count": 192,
+      "exact_agreement": 0.6302083333333334,
+      "within_one_grade": 0.9791666666666666,
+      "mean_absolute_error": 0.390625,
+      "confusion_rows_visual_columns_estimated": [
+        [
+          11,
+          19,
+          3,
+          0
+        ],
+        [
+          2,
+          77,
+          7,
+          1
+        ],
+        [
+          0,
+          36,
+          28,
+          2
+        ],
+        [
+          0,
+          0,
+          1,
+          5
+        ]
+      ]
+    },
+    "model": {
+      "model": "Xenova/dinov2-small",
+      "revision": "c2bb04a51fab207c420665f1946016107bffc701",
+      "upstream": "facebook/dinov2-small",
+      "model_sha256": "3afdc8bc63b50558d6e5770f5b799bb82455c2311183a2de43803f343a29d917",
+      "input": "RGB whole image letterbox 224 square, ImageNet normalization",
+      "representation": "L2-normalized pooler_output (CLS), cosine similarity",
+      "runtime": "onnxruntime 1.20.1",
+      "model_file": "onnx/model_quantized.onnx",
+      "dataset_fingerprint": "c5c1605d9c781870617ed975ff96ce891e54d143169a41693980682ace469f7a",
+      "seconds": 89.16412890003994
+    },
+    "rubric": {
+      "0": "Very little overall resemblance",
+      "1": "Some resemblance; low overall similarity",
+      "2": "Clearly similar overall; relevant",
+      "3": "Very similar overall"
+    },
+    "limitations": [
+      "Only calibration pairs were directly examined; all other pair grades are model estimates.",
+      "Teacher is separate from GCH/RCH/TP/LBP, but can have correlated errors and visual biases.",
+      "No independent human assessor or human validation has been performed.",
+      "Tuning and test results measure agreement with this AI reference, not proven user satisfaction."
+    ],
+    "calibration_fingerprint": "73b9e01894c67a7381c42ee1420b6fec27fa57656e1ad87ab0b775cba0ec69d4",
+    "relevance_csv_sha256": "da08728fbacb54db5b6126725e36355869ce747f84ce9e22c1384a883bfb49b4"
+  },
+  "comparison_test": [
+    {
+      "configuration": "baseline",
+      "ndcg@5": 0.7190320014253075,
+      "p@5": 0.7200000000000001,
+      "p@10": 0.6866666666666668,
+      "p@20": 0.6233333333333333,
+      "internal_ndcg@5": 0.6953043252854724,
+      "external_ndcg@5": 0.7546235156350604,
+      "reference_kind": "ai_estimated_provisional"
+    },
+    {
+      "configuration": "selected",
+      "ndcg@5": 0.7632913619987367,
+      "p@5": 0.7466666666666667,
+      "p@10": 0.7299999999999999,
+      "p@20": 0.6816666666666665,
+      "internal_ndcg@5": 0.7851277849752605,
+      "external_ndcg@5": 0.7305367275339508,
+      "reference_kind": "ai_estimated_provisional"
+    }
+  ],
+  "selected_scope": "Best among declared finite grid plus legacy/equal/standalone baselines; no claim beyond tested candidates.",
+  "results_are_provisional_ai_agreement": true,
+  "cleanup_log": "results/cleanup_log.json",
+  "original_file_sha256": {
+    "D:\\project\\BTL-CSDLDPT\\code\\app.py": "6e87ee86e5e6a85de7753a8364f984fa2e860ca1c9801bd84b1af185057082bc",
+    "D:\\project\\BTL-CSDLDPT\\code\\build_database.py": "389aee881d8597609b5546067355c0b460bb64f4094f22a003ed88d0a639e736",
+    "D:\\project\\BTL-CSDLDPT\\code\\database.py": "c879c5d09a27df3861f01813520cd2a9dda47f011a54384cdefd105adac8d616",
+    "D:\\project\\BTL-CSDLDPT\\code\\evaluate_system.py": "959aa65000f52afbd7cc123d933017408dcaa00e62b2f2db1eb84eff90bd6719",
+    "D:\\project\\BTL-CSDLDPT\\code\\feature_extractor.py": "b0c4347dcdf812ee7b55193858ca958c43b29784edb9291dbbca41b04173c71c",
+    "D:\\project\\BTL-CSDLDPT\\code\\preprocessor.py": "ff521ab4b08d59a373ae03a5d96a59f391e62dbe3b203a590d9a17863ff07890",
+    "D:\\project\\BTL-CSDLDPT\\code\\search_engine.py": "e045e15218952229092d825b2e69b2db3202bdd3421a4e1d00f25ff80e2f4ab9",
+    "D:\\project\\BTL-CSDLDPT\\code\\test_query.py": "74b4d02e0760801df1f5c69250873e4d0f91941b7af8624073f104b128db0b40",
+    "D:\\project\\BTL-CSDLDPT\\code\\wine_database.db": "c0b330260066deffc29a3007b157f5c08a3c5963835b3046ceeaefc641199399"
+  },
+  "additional_scratch_cleanup_blocked": true
+}

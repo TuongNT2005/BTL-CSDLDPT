@@ -1,0 +1,12 @@
+{
+  "model": "Xenova/dinov2-small",
+  "revision": "c2bb04a51fab207c420665f1946016107bffc701",
+  "upstream": "facebook/dinov2-small",
+  "model_sha256": "3afdc8bc63b50558d6e5770f5b799bb82455c2311183a2de43803f343a29d917",
+  "input": "RGB whole image letterbox 224 square, ImageNet normalization",
+  "representation": "L2-normalized pooler_output (CLS), cosine similarity",
+  "runtime": "onnxruntime 1.20.1",
+  "model_file": "onnx/model_quantized.onnx",
+  "dataset_fingerprint": "c5c1605d9c781870617ed975ff96ce891e54d143169a41693980682ace469f7a",
+  "seconds": 89.16412890003994
+}

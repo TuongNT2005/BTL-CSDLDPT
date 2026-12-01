@@ -1,0 +1,154 @@
+{
+  "passed": true,
+  "sample_count": 12,
+  "tolerance": 2e-06,
+  "max_abs_similarity_error": {
+    "gch": 0.0,
+    "rch": 0.0,
+    "tp": 0.0,
+    "lbp": 0.0
+  },
+  "max_abs_fused_error": 0.0,
+  "images": [
+    {
+      "path": "wine_images/Champagne/champ_leg7.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/White wine/wine_tes2023.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/Port/port_tay2009v1.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/White wine/wine_sai2024.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/White wine/wine_ego2020v6.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/Champagne/champ_deu2020.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/White wine/wine_mas2021v2.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/Sherry/sherry_gon.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/White wine/wine_boh1.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/Champagne/champ_reg4.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/Champagne/champ_bor3.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    },
+    {
+      "path": "wine_images/White wine/wine_cuv2022.jpg",
+      "mask_equal": true,
+      "bbox_equal": true,
+      "max_abs_vector_error": {
+        "gch": 0.0,
+        "rch": 0.0,
+        "tp": 0.0,
+        "lbp": 0.0
+      }
+    }
+  ],
+  "legacy_files_sha256": {
+    "feature_extractor.py": "b0c4347dcdf812ee7b55193858ca958c43b29784edb9291dbbca41b04173c71c",
+    "preprocessor.py": "ff521ab4b08d59a373ae03a5d96a59f391e62dbe3b203a590d9a17863ff07890",
+    "search_engine.py": "e045e15218952229092d825b2e69b2db3202bdd3421a4e1d00f25ff80e2f4ab9",
+    "database.py": "c879c5d09a27df3861f01813520cd2a9dda47f011a54384cdefd105adac8d616"
+  },
+  "database_constructed_or_modified": false,
+  "ranking_note": "Only features/scores are compared. New ranking uses stable candidate-ID tie order and excludes self before ranking."
+}

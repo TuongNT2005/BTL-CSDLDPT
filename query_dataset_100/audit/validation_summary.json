@@ -1,0 +1,63 @@
+{
+  "created_at": "2026-11-29T17:49:32.433835+07:00",
+  "source_website": "https://www.thewhiskyexchange.com/wine-and-champagne",
+  "query_count": 100,
+  "internal_count": 60,
+  "external_count": 40,
+  "gallery_unique_count": 735,
+  "query_image_dimensions": [
+    480,
+    640
+  ],
+  "query_image_format": "JPEG",
+  "query_color_mode": "RGB",
+  "downloaded_candidates": 61,
+  "external_selection_counts": {
+    "Red wine": 18,
+    "White wine": 17,
+    "Rose wine": 5
+  },
+  "decision_counts": {
+    "selected_external_query": 40,
+    "reserve_close_vintage_variant": 8,
+    "reserve_valid_new_image": 5,
+    "excluded_existing_asset": 8
+  },
+  "exact_file_duplicates_among_selected_external": 0,
+  "exact_pixel_duplicates_among_selected_external": 0,
+  "exact_duplicates_within_selected_external": 0,
+  "reference_gallery_height_ratio_p05_median_p95": [
+    0.832812,
+    0.884375,
+    0.9223438999999999
+  ],
+  "external_height_ratio_min_max": [
+    0.81875,
+    0.879687
+  ],
+  "internal_sampling": {
+    "method": "12 images per original folder, sampling without replacement using numpy.default_rng",
+    "seed": 20261129,
+    "category_is_not_relevance_ground_truth": true
+  },
+  "duplicate_check": {
+    "reference": "all 735 unique images, covering all 1470 source file copies",
+    "methods": [
+      "source asset filename",
+      "SHA-256 of source bytes",
+      "SHA-256 of decoded RGB pixels",
+      "63 varying pHash bits from 8x8 low-frequency DCT coefficients",
+      "full-frame and object-crop RGB MAE",
+      "visual review of all eligible candidates against two closest gallery images"
+    ],
+    "very_close_pixel_screen": {
+      "frame_mae_lt": 2.5,
+      "crop_mae_lt": 4.0
+    },
+    "limitations": "Perceptual hashes are screening signals, not proof of identity; low distances also occur for distinct bottles. Visual near-duplicate review covers retrieved nearest matches, not an exhaustive human review of all 735 pairs per external query."
+  },
+  "visual_reviewer": "Codex AI visual inspection",
+  "relevance_grading_status": "not_started",
+  "future_relevance_pair_count_excluding_internal_self_matches": 73440,
+  "source_split_status": "not_assigned"
+}

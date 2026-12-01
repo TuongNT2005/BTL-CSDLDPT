@@ -1,0 +1,17 @@
+{
+  "D:\\project\\BTL-CSDLDPT\\code\\app.py": "ec04dc5b160c2da691776f0bda2669d5c256f8d54f99a158eb819fba2b2c5b79",
+  "D:\\project\\BTL-CSDLDPT\\code\\build_database.py": "b3f37a38fa521a841d3c6f5af2605638bba34a6636105edbbc412e1c0e6b6bd8",
+  "D:\\project\\BTL-CSDLDPT\\code\\cbir_config.py": "d8bbc69ae526c9f6211b4beef010272fbb4b4ab0a3e29cfdbcac599708fcd40e",
+  "D:\\project\\BTL-CSDLDPT\\code\\database.py": "e7f81dd837e39fb99591d93f413ab241c3b24627f7856fba84b8b05bbb1da472",
+  "D:\\project\\BTL-CSDLDPT\\code\\evaluate_system.py": "26b4e7e6263f4e8b2a093c07f4aea102eff1989e08bd90781a498223498f378c",
+  "D:\\project\\BTL-CSDLDPT\\code\\feature_extractor.py": "36b2736b19f5a0a29b2264ad78ed3e8855cd955fd9e01ae8f4798544bba434dc",
+  "D:\\project\\BTL-CSDLDPT\\code\\preprocessor.py": "550341441b0829be5fb148992af3be665a4d482c2099ff795c32abbbecdc1612",
+  "D:\\project\\BTL-CSDLDPT\\code\\search_engine.py": "6db2e456d42ec1ae7fd11df7173bf6c959e9c5ff426a109d01ab130e990e057c",
+  "D:\\project\\BTL-CSDLDPT\\code\\test_query.py": "26af3acdf81e45feb265ed7f1df74e429e6b5a9b60d80c8b24f1986bc02353df",
+  "D:\\project\\BTL-CSDLDPT\\code\\tests\\test_C03451.py": "1f23eeafcf251ff393ad8827de86e104b7e5038e259a24473479958c5940b8e2",
+  "D:\\project\\BTL-CSDLDPT\\cbir_experiment\\evaluate.py": "93939755995dc2c65d8ba24446dbb282d5d7bf7f2f50cc4f32cc233a9a67a8b5",
+  "D:\\project\\BTL-CSDLDPT\\cbir_experiment\\features.py": "1757c0732573aec6ffbe697bb688fe61597d932fa55ee8b3951b805200b375af",
+  "D:\\project\\BTL-CSDLDPT\\cbir_experiment\\load_data.py": "7da43e144252888c2694450223cb11149864d1f3747a14acc13ed3b4193988cb",
+  "D:\\project\\BTL-CSDLDPT\\cbir_experiment\\run.py": "a3560e1b319d0095f803b8fddbf332e8472bd5346b99838a5499ca91dcbdb7d6",
+  "D:\\project\\BTL-CSDLDPT\\cbir_experiment\\tests\\test_experiment.py": "8395bcfeb3333c591a69d8ebf89e5f41647d8ca90fcf686639511375789b3964"
+}
