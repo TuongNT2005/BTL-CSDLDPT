@@ -11,6 +11,8 @@ CONFIG_PATH = CODE_DIR / 'config.json'
 DATABASE_PATH = CODE_DIR / 'wine_database.db'
 IMAGES_DIR = PROJECT_DIR / 'wine_images'
 FEATURE_NAMES = ('gch', 'rch', 'tp', 'lbp')
+DEFAULT_CLUSTERING = {'enabled': True, 'n_clusters': 16, 'minimum_candidates': 100,
+                      'max_iter': 100, 'seed': 0}
 
 
 def positive_integer(value, label):
@@ -33,8 +35,9 @@ def validate_config(config):
     """Báo lỗi trước khi đụng đến CSDL; không sửa dữ liệu cấu hình của người gọi."""
     config = deepcopy(config)
     try:
-        if set(config) != {'name', 'preprocessing', 'features', 'weights', 'search'}:
-            raise ValueError('Config cần đúng các mục name, preprocessing, features, weights, search.')
+        config.setdefault('clustering', deepcopy(DEFAULT_CLUSTERING))
+        if set(config) != {'name', 'preprocessing', 'features', 'weights', 'search', 'clustering'}:
+            raise ValueError('Config cần các mục name, preprocessing, features, weights, search, clustering.')
         if not isinstance(config['name'], str) or not config['name'].strip():
             raise ValueError('name phải là tên cấu hình khác rỗng.')
         prep = config['preprocessing']
@@ -78,6 +81,16 @@ def validate_config(config):
         positive_integer(config['search']['top_k'], 'search.top_k')
         if config['search']['top_k'] > 20:
             raise ValueError('top_k của giao diện cần thuộc 1–20.')
+        clustering = config['clustering']
+        if set(clustering) != set(DEFAULT_CLUSTERING):
+            raise ValueError('clustering cần enabled, n_clusters, minimum_candidates, max_iter, seed.')
+        if type(clustering['enabled']) is not bool:
+            raise ValueError('clustering.enabled phải là true hoặc false.')
+        for key in ('n_clusters', 'minimum_candidates', 'max_iter'):
+            positive_integer(clustering[key], f'clustering.{key}')
+        seed = clustering['seed']
+        if type(seed) is not int or seed < 0:
+            raise ValueError('clustering.seed cần một số nguyên không âm.')
     except (KeyError, TypeError) as error:
         raise ValueError('Cấu trúc config.json không hợp lệ; xem mẫu trong README.md.') from error
     return config
@@ -97,12 +110,6 @@ def feature_dimensions(config):
     return {'gch': math.prod(features['gch']['hsv_bins']),
             'rch': math.prod(features['rch']['hsv_bins']) * features['rch']['regions'],
             'tp': features['tp']['slices'], 'lbp': 256}
-
-
-def feature_signature(config):
-    """Chỉ các tham số làm thay đổi vector; đổi trọng số không làm đổi chữ ký."""
-    return json.dumps({'extractor_version': 2, 'preprocessing': config['preprocessing'],
-                       'features': config['features']}, sort_keys=True)
 
 
 def config_key(config):

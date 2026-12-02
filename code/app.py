@@ -4,7 +4,7 @@ Giao diện Demo trực quan bằng Streamlit (Web Application)
 
 Chức năng chính:
 1. Tìm kiếm ảnh tương đồng theo nội dung (CBIR):
-   - Upload ảnh mới hoặc chọn nhanh từ danh mục mẫu.
+   - Upload ảnh mới hoặc chọn ảnh theo tên tệp trong kho.
    - Trực quan hóa toàn bộ kết quả trung gian: Bounding Box, Mặt nạ nhị phân, Đồ thị GCH, RCH, TP, LBP.
    - Hiển thị Top 5 ảnh giống nhất với % tương đồng và chi tiết điểm số từng đặc trưng.
    - Cho phép tinh chỉnh linh hoạt trọng số của 4 bộ đặc trưng (Màu sắc, Bố cục, Dáng chai, Hoa văn nhãn).
@@ -31,7 +31,6 @@ from feature_extractor import extract_all_features
 from preprocessor import preprocess_image
 from search_engine import WineSearchEngine
 from cbir_config import load_config, feature_dimensions, config_key, PROJECT_DIR
-from database_sync import ensure_database
 
 # Cấu hình trang Streamlit
 st.set_page_config(
@@ -47,30 +46,27 @@ IMAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "win
 
 
 def get_db_mtime():
-    """Lấy thời gian sửa đổi gần nhất của file DB làm cache key."""
-    return os.stat(DB_PATH).st_mtime_ns if os.path.exists(DB_PATH) else 0
+    """Nạp lại bộ nhớ đệm khi file SQLite đã được thay bằng dữ liệu mới."""
+    path = Path(DB_PATH)
+    return path.stat().st_mtime_ns if path.exists() else 0
 
 
 @st.cache_resource
 def _load_search_engine(config, db_mtime):
-    """Khởi tạo và cache Search Engine theo timestamp của file DB."""
-    if not os.path.exists(DB_PATH):
-        return None
+    """Chỉ đọc CSDL và chỉ mục đã dựng bằng file BAT."""
     return WineSearchEngine(db_path=DB_PATH, config=config)
 
 
 def get_search_engine(config):
     """Lấy Search Engine từ cache; tự động reload khi DB thay đổi."""
     try:
-        # Kiểm tra cả khi engine đang cache: JSON hoặc ảnh có thể vừa được sửa.
-        with st.spinner('Đang kiểm tra cấu hình và đồng bộ đặc trưng nếu cần...'):
-            ensure_database(config, DB_PATH, IMAGES_DIR)
+        with st.spinner('Đang đọc dữ liệu đã cập nhật...'):
             engine = _load_search_engine(config, get_db_mtime())
     except (ValueError, OSError) as error:
         st.error(str(error))
         return None
     if engine is None:
-        st.error(f"Chưa tạo được CSDL tại: {DB_PATH}. Hãy kiểm tra kho ảnh và quyền ghi tệp.")
+        st.error(f"Chưa tạo được CSDL tại: {DB_PATH}. Hãy chạy cap_nhat_du_lieu.bat.")
     return engine
 
 
@@ -223,9 +219,10 @@ def main():
         top_k = st.number_input("Số lượng kết quả cần lấy (Top K)", min_value=1, max_value=20,
                                 value=config['search']['top_k'], step=1, key=f'{widget_key}_top_k')
         st.caption("Mặc định: 5 ảnh theo đúng yêu cầu đề bài.")
+        st.caption("Sau khi đổi ảnh hoặc cấu hình, chạy cap_nhat_du_lieu.bat rồi nạp lại dữ liệu.")
 
         st.markdown("---")
-        if st.button("🔄 Nạp lại cấu hình và CSDL", use_container_width=True):
+        if st.button("🔄 Nạp lại dữ liệu đã cập nhật", use_container_width=True):
             st.cache_resource.clear()
             for k in list(st.session_state.keys()):
                 del st.session_state[k]
@@ -252,21 +249,17 @@ def main():
 
         if input_source == "Chọn ảnh mẫu có sẵn trong CSDL":
             with col_input_right:
-                # Lọc theo danh mục để dễ chọn
-                categories = sorted({item['category'] for item in engine.metadata})
-                selected_cat = st.selectbox("Chọn dòng rượu:", categories)
-                
-                sample_names = sorted(item['filename'] for item in engine.metadata if item['category'] == selected_cat)
+                sample_names = sorted(item['filename'] for item in engine.metadata)
                 
                 if sample_names:
                     selected_file = st.selectbox("Chọn file ảnh:", sample_names, index=0)
-                    sample_feat = engine.get_sample_features(category=selected_cat, filename=selected_file)
+                    sample_feat = engine.get_sample_features(filename=selected_file)
                     chosen_path = PROJECT_DIR / sample_feat['filepath']
                     query_img_bgr = cv2.imdecode(np.frombuffer(chosen_path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
                     query_filename = selected_file
-                    query_id = f"sample::{selected_cat}::{selected_file}"
+                    query_id = f"sample::{selected_file}"
 
-                    # Tra cứu trực tiếp vector đặc trưng đã nạp sẵn từ CSDL theo (category, filename)
+                    # Đọc vector đã lưu theo tên tệp duy nhất.
                     if sample_feat is not None:
                         sample_feat['prep'] = preprocess_image(query_img_bgr, config)
                         query_payload = sample_feat
@@ -317,8 +310,10 @@ def main():
                 calc_time_val = search_res.get('calc_time_ms', 0.0)
                 st.success(
                     f"✅ Hoàn thành truy vấn trong **{search_res['total_time_ms']:.2f} ms** "
-                    f"(So khớp ma trận: **{matrix_time_val:.2f} ms** | "
-                    f"Xếp hạng & lọc kết quả: **{calc_time_val:.2f} ms** trên {len(engine.metadata)} ảnh)!"
+                    f"(Chọn cụm và đọc CSDL: **{search_res.get('retrieval_time_ms', 0):.2f} ms** | "
+                    f"Tính điểm và xếp hạng: **{calc_time_val:.2f} ms** | "
+                    f"Chấm **{search_res.get('candidate_count', len(engine.metadata))}/{len(engine.metadata)} ảnh**, "
+                    f"chọn {len(search_res.get('selected_clusters', []))} cụm)!"
                 )
 
                 # -------------------------------------------------------------
@@ -365,12 +360,7 @@ def main():
                 for i, res in enumerate(results):
                     with cols[i]:
                         # Đọc ảnh kết quả
-                        img_path = res['filepath']
-                        if not os.path.exists(img_path):
-                            # Thử đường dẫn tương đối từ code
-                            img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), res['filepath'])
-                            if not os.path.exists(img_path):
-                                img_path = os.path.join(IMAGES_DIR, res['category'], res['filename'])
+                        img_path = PROJECT_DIR / res['filepath']
 
                         if os.path.exists(img_path):
                             img_match = Image.open(img_path)
@@ -386,8 +376,7 @@ def main():
                             <span style="background-color: {badge_color}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 13px; font-weight: bold;">
                                 {res['similarity_percent']}%
                             </span>
-                            <p style="margin: 5px 0 0 0; font-size: 12px; font-weight: bold;">{res['filename']}</p>
-                            <p style="margin: 0; font-size: 11px; color: #555;">Dòng: <i>{res['category']}</i></p>
+                            <p style="margin: 5px 0 0 0; font-size: 12px; font-weight: bold; color: #333;">{res['filename']}</p>
                         </div>
                         """, unsafe_allow_html=True)
 
@@ -405,22 +394,23 @@ def main():
     # =========================================================================
     with tab2:
         st.subheader("🗄️ Quản trị và Thống kê Cơ sở Dữ liệu Đặc trưng")
-        db = WineDatabase(DB_PATH, config)
+        db = WineDatabase(DB_PATH, config, read_only=True)
         stats = db.get_statistics()
 
         col_st1, col_st2, col_st3 = st.columns(3)
         col_st1.metric("Tổng số ảnh", f"{stats['total_images']} ảnh")
-        col_st2.metric("Số bản ghi đặc trưng", f"{stats['total_features']} vectors")
-        col_st3.metric("Số danh mục rượu", f"{len(stats['category_counts'])} loại")
+        col_st2.metric("Số bộ đặc trưng", f"{stats['total_features']} bộ")
+        col_st3.metric("Số cụm TP", f"{len(stats['cluster_counts'])} cụm")
 
         col_chart, col_tbl = st.columns([1, 1])
         with col_chart:
-            st.markdown("##### Phân bố số lượng ảnh theo dòng rượu:")
-            cat_names = [r['category'] for r in stats['category_counts']]
-            cat_counts = [r['count'] for r in stats['category_counts']]
+            st.markdown("##### Phân bố số lượng ảnh theo cụm TP:")
+            cluster_names = [str(r['cluster_id']) for r in stats['cluster_counts']]
+            cluster_counts = [r['count'] for r in stats['cluster_counts']]
             fig_bar, ax_bar = plt.subplots(figsize=(6, 4))
-            bars = ax_bar.bar(cat_names, cat_counts, color=['#8e44ad', '#3498db', '#e67e22', '#2ecc71', '#e74c3c'])
+            bars = ax_bar.bar(cluster_names, cluster_counts, color='#536f86')
             ax_bar.set_ylabel("Số lượng ảnh")
+            ax_bar.set_xlabel("Mã cụm TP")
             for bar in bars:
                 height = bar.get_height()
                 ax_bar.annotate(f'{height}',
@@ -428,39 +418,13 @@ def main():
                                 xytext=(0, 3), textcoords="offset points",
                                 ha='center', va='bottom', fontsize=9, fontweight='bold')
             st.pyplot(fig_bar)
+            plt.close(fig_bar)
+            if stats['unclustered_images']:
+                st.caption(f"Có {stats['unclustered_images']} ảnh chưa được gán cụm TP.")
 
         with col_tbl:
-            st.markdown("##### Cấu trúc Schema các bảng trong CSDL SQLite:")
-            st.code(f"""
--- 1. Bảng danh mục
-CREATE TABLE categories (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT UNIQUE NOT NULL,
-    description TEXT
-);
-
--- 2. Bảng ảnh & metadata
-CREATE TABLE images (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    category_id INTEGER REFERENCES categories(id),
-    filename TEXT UNIQUE NOT NULL,
-    filepath TEXT NOT NULL,
-    width INTEGER, height INTEGER,
-    bbox_xmin INTEGER, bbox_ymin INTEGER,
-    bbox_xmax INTEGER, bbox_ymax INTEGER,
-    bottle_pixels INTEGER,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- 3. Bảng vector đặc trưng
-CREATE TABLE features (
-    image_id INTEGER PRIMARY KEY REFERENCES images(id),
-    gch_blob BLOB NOT NULL, -- {dimensions['gch']} float32
-    rch_blob BLOB NOT NULL, -- {dimensions['rch']} float32
-    tp_blob BLOB NOT NULL,  -- {dimensions['tp']} float32
-    lbp_blob BLOB NOT NULL  -- 256 float32
-);
-            """, language="sql")
+            st.markdown("##### Cấu trúc các bảng trong SQLite:")
+            st.code(db.get_schema(), language="sql")
 
     # =========================================================================
     # TAB 3: ĐÁNH GIÁ HIỆU NĂNG
@@ -478,7 +442,7 @@ CREATE TABLE features (
                 'P@10': [f"{float(row['precision_at_10']):.2%}"],
                 'P@20': [f"{float(row['precision_at_20']):.2%}"],
             })
-            st.caption("Nguồn: cbir_experiment/output/summary.csv; so sánh trên cùng 100 truy vấn với điểm tham chiếu AI tạm thời.")
+            st.caption("Nguồn: cbir_experiment/output/summary.csv; thực nghiệm quét toàn bộ ảnh trên 100 truy vấn với điểm tham chiếu AI tạm thời. Đây chưa phải kết quả của luồng lọc cụm TP.")
             st.write('Bảng trên thuộc cấu hình trong config.json. Thay trọng số trên giao diện chỉ đổi truy vấn hiện tại, không tính lại bảng thực nghiệm đã lưu.')
 
 

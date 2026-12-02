@@ -79,12 +79,14 @@ def run_test_query(query_image_path, top_k=None, weights=None, exclude_self=True
     print("\n" + "=" * 75)
     print(f" 2. KẾT QUẢ TOP {top_k} ẢNH TƯƠNG ĐỒNG NHẤT (Sắp xếp giảm dần):")
     print(f"    (Thời gian tính toán ma trận: {search_res['calc_time_ms']:.2f} ms | Tổng thời gian: {search_res['total_time_ms']:.2f} ms)")
+    print(f"    Chấm {search_res.get('candidate_count', len(engine.metadata))}/{len(engine.metadata)} ảnh; "
+          f"chọn {len(search_res.get('selected_clusters', []))} cụm TP.")
     print("=" * 75)
-    print(f"{'Hạng':<5} | {'Tên file':<22} | {'Loại rượu':<12} | {'Tương đồng':<12} | {'GCH':<7} | {'RCH':<7} | {'TP':<7} | {'LBP':<7}")
+    print(f"{'Hạng':<5} | {'Tên file':<22} | {'Tương đồng':<12} | {'GCH':<7} | {'RCH':<7} | {'TP':<7} | {'LBP':<7}")
     print("-" * 75)
     
     for rank, res in enumerate(results, 1):
-        print(f"{rank:<5} | {res['filename']:<22} | {res['category']:<12} | {res['similarity_percent']:>6.2f}%     | {res['score_gch']:>5.3f} | {res['score_rch']:>5.3f} | {res['score_tp']:>5.3f} | {res['score_lbp']:>5.3f}")
+        print(f"{rank:<5} | {res['filename']:<22} | {res['similarity_percent']:>6.2f}%     | {res['score_gch']:>5.3f} | {res['score_rch']:>5.3f} | {res['score_tp']:>5.3f} | {res['score_lbp']:>5.3f}")
         
     print("=" * 75)
 

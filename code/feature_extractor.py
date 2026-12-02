@@ -11,7 +11,7 @@ Tham số và số chiều lấy từ config.json.
 import cv2
 import numpy as np
 from preprocessor import preprocess_image
-from cbir_config import load_config, feature_signature
+from cbir_config import load_config
 import math
 
 
@@ -215,7 +215,6 @@ def extract_all_features(img_input, config=None):
     bottle_pixels = int(np.sum(mask > 0))
     
     return {
-        'feature_signature': feature_signature(config),
         'prep': prep,
         'gch': gch,
         'rch': rch,

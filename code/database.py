@@ -1,233 +1,206 @@
-"""
-Module Cơ sở dữ liệu (Database Management)
-Quản trị dữ liệu hình ảnh và các bộ đặc trưng trích xuất bằng SQLite 3:
-- Bảng categories: Lưu thông tin các dòng rượu (Champagne, Port, Sherry, Spark, White wine).
-- Bảng images: Lưu metadata hình ảnh (tên file, đường dẫn, kích thước, bounding box, số lượng pixel chai).
-- Bảng features: Lưu trữ các vector đặc trưng (GCH, RCH, TP, LBP) dưới dạng BLOB nhị phân float32.
-- Hỗ trợ đánh chỉ mục (Index) trên category_id và filename để tối ưu tốc độ tra cứu.
-"""
-
-import os
-import sqlite3
-import numpy as np
+"""SQLite chỉ có bảng images: thông tin ảnh, bốn BLOB và mã cụm TP."""
 from contextlib import contextmanager
-from cbir_config import load_config, feature_dimensions, feature_signature
+from pathlib import Path
+import sqlite3
+
+import numpy as np
+
+from cbir_config import load_config, feature_dimensions
 
 
-DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wine_database.db")
+DEFAULT_DB_PATH = Path(__file__).with_name('wine_database.db')
+IMAGE_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS images (
+    id INTEGER PRIMARY KEY,
+    filename TEXT UNIQUE NOT NULL,
+    filepath TEXT NOT NULL,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    bbox_xmin INTEGER NOT NULL,
+    bbox_ymin INTEGER NOT NULL,
+    bbox_xmax INTEGER NOT NULL,
+    bbox_ymax INTEGER NOT NULL,
+    bottle_pixels INTEGER NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    gch_blob BLOB NOT NULL,
+    rch_blob BLOB NOT NULL,
+    tp_blob BLOB NOT NULL,
+    lbp_blob BLOB NOT NULL,
+    cluster_id INTEGER CHECK (cluster_id >= 0),
+    is_medoid INTEGER NOT NULL DEFAULT 0 CHECK (is_medoid IN (0, 1))
+)
+"""
+METADATA_COLUMNS = ('id, filename, filepath, width, height, bbox_xmin, bbox_ymin, '
+                    'bbox_xmax, bbox_ymax, bottle_pixels, cluster_id')
 
 
 class WineDatabase:
-    def __init__(self, db_path=None, config=None):
+    def __init__(self, db_path=None, config=None, read_only=False):
         self.config = load_config() if config is None else config
         self.dimensions = feature_dimensions(self.config)
-        self.signature = feature_signature(self.config)
         self.db_path = str(db_path or DEFAULT_DB_PATH)
-        self.init_database()
+        self.read_only = read_only
+        if read_only:
+            if not Path(self.db_path).is_file():
+                raise ValueError('Chưa có CSDL. Hãy chạy cap_nhat_du_lieu.bat trước.')
+        else:
+            self.init_database()
 
     @contextmanager
     def get_connection(self):
-        """Commit/rollback rồi luôn đóng kết nối, tránh giữ khóa tệp SQLite."""
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON")
+        """Tự commit hoặc rollback, sau đó đóng kết nối để không giữ khóa tệp."""
+        if self.read_only:
+            connection = sqlite3.connect(Path(self.db_path).resolve().as_uri() + '?mode=ro', uri=True)
+        else:
+            connection = sqlite3.connect(self.db_path)
+        connection.row_factory = sqlite3.Row
         try:
-            with conn:
-                yield conn
+            with connection:
+                yield connection
         finally:
-            conn.close()
+            connection.close()
 
     def init_database(self):
-        """Khởi tạo cấu trúc bảng và các chỉ mục trong CSDL."""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            
-            # 1. Bảng danh mục rượu (Categories)
-            cursor.execute("""
-            CREATE TABLE IF NOT EXISTS categories (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT UNIQUE NOT NULL,
-                description TEXT
-            );
-            """)
-            
-            # 2. Bảng hình ảnh (Images)
-            cursor.execute("""
-            CREATE TABLE IF NOT EXISTS images (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                category_id INTEGER NOT NULL,
-                filename TEXT UNIQUE NOT NULL,
-                filepath TEXT NOT NULL,
-                width INTEGER NOT NULL,
-                height INTEGER NOT NULL,
-                bbox_xmin INTEGER NOT NULL,
-                bbox_ymin INTEGER NOT NULL,
-                bbox_xmax INTEGER NOT NULL,
-                bbox_ymax INTEGER NOT NULL,
-                bottle_pixels INTEGER NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE CASCADE
-            );
-            """)
-            
-            # 3. Bảng đặc trưng (Features)
-            cursor.execute("""
-            CREATE TABLE IF NOT EXISTS features (
-                image_id INTEGER PRIMARY KEY,
-                gch_blob BLOB NOT NULL,
-                rch_blob BLOB NOT NULL,
-                tp_blob BLOB NOT NULL,
-                lbp_blob BLOB NOT NULL,
-                FOREIGN KEY (image_id) REFERENCES images (id) ON DELETE CASCADE
-            );
-            """)
-            
-            # 4. Tạo chỉ mục (Index)
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_images_category ON images (category_id);")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_images_filename ON images (filename);")
-            cursor.execute("CREATE TABLE IF NOT EXISTS feature_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);")
-            
-            conn.commit()
+        with self.get_connection() as connection:
+            connection.execute(IMAGE_TABLE_SQL)
+            connection.execute('CREATE INDEX IF NOT EXISTS idx_images_cluster ON images(cluster_id)')
+            connection.execute('''CREATE UNIQUE INDEX IF NOT EXISTS idx_images_medoid
+                                  ON images(cluster_id) WHERE is_medoid=1''')
 
-    def save_feature_config(self, source_signature):
-        """Chỉ gọi sau khi đã trích xuất xong toàn bộ ảnh bằng cùng cấu hình."""
-        with self.get_connection() as conn:
-            conn.execute("INSERT OR REPLACE INTO feature_settings VALUES (?, ?)",
-                         ("feature_config", self.signature))
-            conn.execute("INSERT OR REPLACE INTO feature_settings VALUES (?, ?)",
-                         ("source_signature", source_signature))
-
-    def get_or_create_category(self, category_name, description=""):
-        """Lấy id danh mục hoặc tạo mới nếu chưa tồn tại."""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT id FROM categories WHERE name = ?", (category_name,))
-            row = cursor.fetchone()
-            if row:
-                return row['id']
-            cursor.execute("INSERT INTO categories (name, description) VALUES (?, ?)", (category_name, description))
-            conn.commit()
+    def insert_image_record(self, filename, filepath, width, height, bbox,
+                            bottle_pixels, gch, rch, tp, lbp):
+        """Ghi một ảnh và đủ bốn vector trên cùng một dòng, chưa gán cụm."""
+        blobs = []
+        for name, vector in {'gch': gch, 'rch': rch, 'tp': tp, 'lbp': lbp}.items():
+            if np.shape(vector) != (self.dimensions[name],) or not np.isfinite(vector).all():
+                raise ValueError(f'Vector {name} phải có {self.dimensions[name]} chiều và hữu hạn.')
+            blobs.append(np.ascontiguousarray(vector, dtype=np.float32).tobytes())
+        with self.get_connection() as connection:
+            cursor = connection.execute('''
+                INSERT OR REPLACE INTO images (
+                    filename, filepath, width, height, bbox_xmin, bbox_ymin,
+                    bbox_xmax, bbox_ymax, bottle_pixels,
+                    gch_blob, rch_blob, tp_blob, lbp_blob
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ''', (filename, filepath, width, height, *bbox, bottle_pixels, *blobs))
             return cursor.lastrowid
 
-    def insert_image_record(self, category_name, filename, filepath, width, height, bbox, bottle_pixels, gch, rch, tp, lbp):
-        """
-        Thêm một bản ghi ảnh và các vector đặc trưng tương ứng vào CSDL.
-        """
-        category_id = self.get_or_create_category(category_name)
-        xmin, ymin, xmax, ymax = bbox
+    @staticmethod
+    def _metadata(row):
+        return dict(id=row['id'], filename=row['filename'], filepath=row['filepath'],
+                    width=row['width'], height=row['height'],
+                    bbox=(row['bbox_xmin'], row['bbox_ymin'], row['bbox_xmax'], row['bbox_ymax']),
+                    bottle_pixels=row['bottle_pixels'], cluster_id=row['cluster_id'])
 
-        for name, vector in {"gch": gch, "rch": rch, "tp": tp, "lbp": lbp}.items():
-            if np.shape(vector) != (self.dimensions[name],) or not np.isfinite(vector).all():
-                raise ValueError(f"Vector {name} phải có {self.dimensions[name]} chiều và hữu hạn.")
-        
-        gch_blob = np.ascontiguousarray(gch, dtype=np.float32).tobytes()
-        rch_blob = np.ascontiguousarray(rch, dtype=np.float32).tobytes()
-        tp_blob = np.ascontiguousarray(tp, dtype=np.float32).tobytes()
-        lbp_blob = np.ascontiguousarray(lbp, dtype=np.float32).tobytes()
-        
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-            INSERT OR REPLACE INTO images (
-                category_id, filename, filepath, width, height,
-                bbox_xmin, bbox_ymin, bbox_xmax, bbox_ymax, bottle_pixels
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            """, (category_id, filename, filepath, width, height, xmin, ymin, xmax, ymax, bottle_pixels))
-            
-            image_id = cursor.lastrowid
-            
-            cursor.execute("""
-            INSERT OR REPLACE INTO features (
-                image_id, gch_blob, rch_blob, tp_blob, lbp_blob
-            ) VALUES (?, ?, ?, ?, ?);
-            """, (image_id, gch_blob, rch_blob, tp_blob, lbp_blob))
-            
-            conn.commit()
-            return image_id
+    def _empty_features(self):
+        return [], {name: np.empty((0, size), dtype=np.float32)
+                    for name, size in self.dimensions.items()}
 
-    def load_all_features_matrix(self):
-        """
-        Nạp toàn bộ ma trận đặc trưng từ CSDL lên RAM để phục vụ tìm kiếm tức thời:
-        Returns:
-            metadata: Danh sách dict thông tin metadata của tất cả các ảnh.
-            feature_matrices: Dict gồm 4 ma trận NumPy float32 (gch, rch, tp, lbp).
-        """
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            query = """
-            SELECT 
-                img.id, img.filename, img.filepath, cat.name AS category,
-                img.width, img.height, img.bbox_xmin, img.bbox_ymin, img.bbox_xmax, img.bbox_ymax,
-                img.bottle_pixels,
-                feat.gch_blob, feat.rch_blob, feat.tp_blob, feat.lbp_blob
-            FROM images img
-            JOIN categories cat ON img.category_id = cat.id
-            JOIN features feat ON img.id = feat.image_id
-            ORDER BY img.id ASC;
-            """
-            cursor.execute(query)
-            rows = cursor.fetchall()
-            config = conn.execute("SELECT value FROM feature_settings WHERE name = 'feature_config'").fetchone()
-            if rows and (config is None or config['value'] != self.signature):
-                raise ValueError("CSDL chưa khớp cấu hình đặc trưng hiện tại.")
-
+    def load_all_features_matrix(self, image_ids=None, cluster_ids=None, excluded_ids=()):
+        """Đọc vector theo ID/cụm; chỉ đọc toàn kho khi không truyền bộ lọc."""
+        conditions, parameters = [], []
+        for column, values in [('cluster_id', cluster_ids), ('id', image_ids)]:
+            if values is not None:
+                values = list(values)
+                if not values:
+                    return self._empty_features()
+                conditions.append(column + ' IN (' + ','.join('?' for _ in values) + ')')
+                parameters.extend(map(int, values))
+        if excluded_ids:
+            conditions.append('id NOT IN (' + ','.join('?' for _ in excluded_ids) + ')')
+            parameters.extend(map(int, excluded_ids))
+        query = f'SELECT {METADATA_COLUMNS}, gch_blob, rch_blob, tp_blob, lbp_blob FROM images'
+        if conditions:
+            query += ' WHERE ' + ' AND '.join(conditions)
+        query += ' ORDER BY id'
+        with self.get_connection() as connection:
+            rows = connection.execute(query, parameters).fetchall()
         if not rows:
-            return [], {name: np.empty((0, size), dtype=np.float32) for name, size in self.dimensions.items()}
-
-        metadata = []
-        gch_list, rch_list, tp_list, lbp_list = [], [], [], []
-
+            return self._empty_features()
+        vectors = {name: [] for name in self.dimensions}
         for row in rows:
             for name, size in self.dimensions.items():
                 vector = np.frombuffer(row[f'{name}_blob'], dtype=np.float32)
                 if vector.shape != (size,) or not np.isfinite(vector).all():
-                    raise ValueError(f"Vector {name} của {row['filename']} không đúng cấu hình; cần dựng lại CSDL.")
-            metadata.append({
-                'id': row['id'],
-                'filename': row['filename'],
-                'filepath': row['filepath'],
-                'category': row['category'],
-                'width': row['width'],
-                'height': row['height'],
-                'bbox': (row['bbox_xmin'], row['bbox_ymin'], row['bbox_xmax'], row['bbox_ymax']),
-                'bottle_pixels': row['bottle_pixels']
-            })
-            gch_list.append(np.frombuffer(row['gch_blob'], dtype=np.float32))
-            rch_list.append(np.frombuffer(row['rch_blob'], dtype=np.float32))
-            tp_list.append(np.frombuffer(row['tp_blob'], dtype=np.float32))
-            lbp_list.append(np.frombuffer(row['lbp_blob'], dtype=np.float32))
+                    raise ValueError(f"Vector {name} của {row['filename']} không đúng cấu hình; hãy chạy cap_nhat_du_lieu.bat.")
+                vectors[name].append(vector)
+        return [self._metadata(row) for row in rows], {
+            name: np.vstack(values) for name, values in vectors.items()}
 
-        feature_matrices = {
-            'gch': np.vstack(gch_list),
-            'rch': np.vstack(rch_list),
-            'tp': np.vstack(tp_list),
-            'lbp': np.vstack(lbp_list)
-        }
+    def load_features_by_clusters(self, cluster_ids, excluded_ids=()):
+        return self.load_all_features_matrix(cluster_ids=cluster_ids, excluded_ids=excluded_ids)
 
-        return metadata, feature_matrices
+    def load_features_by_ids(self, image_ids):
+        return self.load_all_features_matrix(image_ids=list(image_ids))
+
+    def load_metadata(self):
+        """Không SELECT các cột BLOB khi chỉ cần danh sách ảnh."""
+        with self.get_connection() as connection:
+            rows = connection.execute(f'SELECT {METADATA_COLUMNS} FROM images ORDER BY id').fetchall()
+        return [self._metadata(row) for row in rows]
+
+    def load_tp_bank(self):
+        with self.get_connection() as connection:
+            rows = connection.execute('SELECT id, tp_blob FROM images ORDER BY id').fetchall()
+        if not rows:
+            raise ValueError('CSDL chưa có vector TP.')
+        vectors = [np.frombuffer(row['tp_blob'], dtype=np.float32) for row in rows]
+        if any(vector.shape != (self.dimensions['tp'],) or not np.isfinite(vector).all()
+               or np.any(vector < 0) or not np.any(vector > 0) for vector in vectors):
+            raise ValueError('Vector TP trong CSDL không hợp lệ.')
+        return np.array([row['id'] for row in rows], dtype=np.int64), np.stack(vectors)
+
+    def save_clusters(self, image_ids, labels, medoid_ids):
+        """Ghi mã cụm và đánh dấu đúng một ảnh đại diện mỗi cụm trong một giao dịch."""
+        if len(image_ids) != len(labels):
+            raise ValueError('Số mã ảnh và nhãn cụm không khớp.')
+        pairs = sorted((int(image_id), int(label)) for image_id, label in zip(image_ids, labels))
+        if any(label < 0 for _, label in pairs):
+            raise ValueError('Nhãn cụm phải không âm.')
+        members = dict(pairs)
+        representatives = list(map(int, medoid_ids))
+        if (len(set(representatives)) != len(representatives)
+                or any(image_id not in members for image_id in representatives)
+                or sorted(members[image_id] for image_id in representatives)
+                   != list(range(len(representatives)))
+                or set(members.values()) != set(range(len(representatives)))):
+            raise ValueError('Mỗi cụm cần đúng một ảnh đại diện thuộc chính cụm đó.')
+        with self.get_connection() as connection:
+            current = connection.execute('SELECT id, cluster_id FROM images ORDER BY id').fetchall()
+            if [row['id'] for row in current] != [image_id for image_id, _ in pairs]:
+                raise ValueError('Danh sách mã ảnh phân cụm không khớp CSDL.')
+            connection.execute('UPDATE images SET is_medoid=0')
+            connection.executemany('UPDATE images SET cluster_id=? WHERE id=?',
+                                   [(label, image_id) for image_id, label in pairs])
+            connection.executemany('UPDATE images SET is_medoid=1 WHERE id=?',
+                                   [(image_id,) for image_id in representatives])
+
+    def load_cluster_data(self):
+        """Đọc mã cụm của kho và chỉ đọc BLOB TP của các ảnh đại diện."""
+        with self.get_connection() as connection:
+            members = connection.execute('SELECT id, cluster_id FROM images ORDER BY id').fetchall()
+            medoids = connection.execute('''
+                SELECT id, cluster_id, tp_blob FROM images
+                WHERE is_medoid=1 ORDER BY cluster_id
+            ''').fetchall()
+        return members, medoids
 
     def get_statistics(self):
-        """Thống kê số lượng ảnh theo từng danh mục trong CSDL."""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-            SELECT cat.name AS category, COUNT(img.id) AS count
-            FROM categories cat
-            LEFT JOIN images img ON cat.id = img.category_id
-            GROUP BY cat.id, cat.name
-            ORDER BY count DESC;
-            """)
-            category_counts = [dict(row) for row in cursor.fetchall()]
-            
-            cursor.execute("SELECT COUNT(*) AS total_images FROM images;")
-            total_images = cursor.fetchone()['total_images']
-            
-            cursor.execute("SELECT COUNT(*) AS total_features FROM features;")
-            total_features = cursor.fetchone()['total_features']
-            
-        return {
-            'total_images': total_images,
-            'total_features': total_features,
-            'category_counts': category_counts
-        }
+        with self.get_connection() as connection:
+            total = connection.execute('SELECT COUNT(*) FROM images').fetchone()[0]
+            unclustered = connection.execute('SELECT COUNT(*) FROM images WHERE cluster_id IS NULL').fetchone()[0]
+            clusters = connection.execute('''
+                SELECT cluster_id, COUNT(*) AS count FROM images
+                WHERE cluster_id IS NOT NULL GROUP BY cluster_id ORDER BY cluster_id
+            ''').fetchall()
+        return dict(total_images=total, total_features=total, unclustered_images=unclustered,
+                    cluster_counts=[dict(row) for row in clusters])
 
+    def get_schema(self):
+        """Hiển thị đúng cấu trúc đang có, tránh chép lại SQL riêng trong giao diện."""
+        with self.get_connection() as connection:
+            rows = connection.execute("""
+                SELECT sql FROM sqlite_master WHERE sql IS NOT NULL
+                AND name NOT LIKE 'sqlite_%' ORDER BY type DESC, name
+            """).fetchall()
+        return ';\n\n'.join(row['sql'] for row in rows) + ';'

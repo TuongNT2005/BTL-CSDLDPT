@@ -1,5 +1,38 @@
 # Thực nghiệm CBIR: đọc đầu vào, chạy cấu hình, in bảng kết quả
 
+## Thực nghiệm riêng để chọn số cụm TP
+
+`find_k.py` thử số cụm bằng K-Medoids tự viết và chọn vùng Elbow trên chi
+phí phân cụm. Nó dùng vector TP trong CSDL, không dùng truy vấn, điểm chấm
+hay tiêu chí giữ top 5. Chạy từ thư mục này:
+
+```powershell
+python -X utf8 find_k.py
+python -X utf8 find_k.py --apply
+```
+
+Các K cần thử nằm trong mảng `K_VALUES` ở đầu `find_k.py`, mặc định là
+2, 3, ..., 100. Mỗi K phân cụm một lần, dùng mã khởi tạo cố định trong
+`clustering.seed` của cấu hình; mã này chỉ giúp tái hiện lần chạy. Chi phí
+là tổng khoảng cách `1 - điểm tương đồng TP min-max` tới đại diện gần nhất.
+Kết quả chỉ lưu trong RAM; terminal chỉ in K, chi phí ước tính trên đường
+nối hai đầu, chi phí thực và chi phí giảm bằng ước tính trừ thực tế. Hai
+chi phí cùng thang đo gốc, không so sánh một giá trị chuẩn hóa với một
+giá trị chưa chuẩn hóa. Không xuất tệp Excel hoặc CSV cho thực nghiệm K.
+`--apply` chỉ ghi K đề xuất vào cấu hình demo. Sau đó chạy
+`python code/build_database.py` ở thư mục gốc để dựng lại dữ liệu. Nếu không có
+điểm Elbow rõ ràng thì giữ nguyên K. Xem `code/README.md` để biết quy tắc
+nhận diện Elbow và các trường cấu hình phân cụm.
+
+Các phần bên dưới mô tả thực nghiệm đặc trưng/trọng số bằng `run.py`,
+vẫn tính điểm trên toàn bộ kho ảnh như trước.
+
+Lệnh chạy một lần cho mỗi K với mã khởi tạo cố định bằng 0:
+
+```powershell
+python -X utf8 find_k.py --apply --seed 0
+```
+
 Chương trình thực hiện một luồng:
 
 **3 CSV đầu vào + ảnh → chạy từng dòng cấu hình → 1 bảng xếp hạng.**

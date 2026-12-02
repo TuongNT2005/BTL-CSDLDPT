@@ -21,16 +21,16 @@ BTL-CSDLDPT/
 ├── code/
 │   ├── config.json            # File duy nhất để chỉnh tham số đặc trưng và trọng số
 │   ├── cbir_config.py         # Đọc, kiểm tra cấu hình và tính số chiều vector
-│   ├── database_sync.py       # Tự cập nhật đặc trưng/CSDL khi tham số hoặc ảnh thay đổi
 │   ├── preprocessor.py        # FloodFill tách nền, Bounding Box và phân vùng theo cấu hình
 │   ├── feature_extractor.py   # GCH, RCH, TP, LBP nhận tham số từ config.json
-│   ├── database.py            # Quản trị CSDL SQLite (bảng categories, images, features dạng BLOB)
+│   ├── database.py            # SQLite: một bảng images chứa thông tin ảnh, bốn BLOB, mã cụm và cờ đại diện
 │   ├── search_engine.py       # Engine tìm kiếm tương đồng ma trận NumPy, kết hợp trọng số, Top-K
-│   ├── build_database.py      # Script tự động trích xuất 735 ảnh và nạp vào wine_database.db
+│   ├── build_database.py      # Nạp cấu hình, trích đặc trưng, phân cụm và lưu vào SQLite
 │   ├── test_query.py          # Script kiểm thử truy vấn hình ảnh từ dòng lệnh (CLI)
-│   ├── evaluate_system.py     # Script đánh giá thực nghiệm (P@1, P@3, P@5, Latency)
+│   ├── evaluate_system.py     # Đánh giá luồng hiện tại bằng điểm tham chiếu: nDCG@5, P@5/10/20, thời gian
 │   ├── wine_database.db       # File CSDL SQLite chứa toàn bộ 735 ảnh và vector đặc trưng
 │   └── app.py                 # Giao diện Web tương tác trực quan (Streamlit)
+├── cap_nhat_du_lieu.bat       # Chủ động tính lại toàn bộ đặc trưng và cụm TP
 ├── wine_images/               # Kho 735 ảnh chai rượu (Champagne, Port, Sherry, Spark, White wine)
 └── README.md                  # Hướng dẫn cài đặt và sử dụng
 ```
@@ -46,7 +46,7 @@ pip install opencv-python numpy scikit-image streamlit pillow matplotlib
 ```
 
 ### Bước 2: Chỉnh cấu hình nếu cần
-Mở `code/config.json`, chỉnh số bin GCH/RCH, số vùng RCH, số lát TP, vùng LBP, trọng số hoặc top-k rồi lưu. Khi chạy demo hay lệnh truy vấn ở bước dưới, chương trình tự kiểm tra và cập nhật CSDL. Chỉ đổi trọng số thì dùng lại vector đã có.
+Mở `code/config.json`, chỉnh số bin GCH/RCH, số vùng RCH, số lát TP, vùng LBP, trọng số hoặc top-k rồi lưu. Sau khi sửa ảnh hoặc cấu hình, chạy `python code/build_database.py` ở thư mục gốc và đợi hoàn tất rồi mới mở demo. Chương trình luôn tính lại toàn bộ đặc trưng và cụm TP. Demo không tự cập nhật dữ liệu. File `cap_nhat_du_lieu.bat` vẫn gọi được cùng chương trình này.
 
 ### Bước 3: Thử nghiệm truy vấn bằng dòng lệnh (CLI)
 ```bash
@@ -70,12 +70,16 @@ Giao diện sẽ tự động mở trên trình duyệt tại địa chỉ: `htt
 ---
 
 ## 3. Các chức năng nổi bật trên Giao diện Web Demo
-- **Tìm kiếm đa dạng:** Cho phép tải ảnh từ máy tính (Upload) hoặc chọn nhanh từ kho 735 ảnh mẫu theo danh mục.
+- **Tìm kiếm đa dạng:** Cho phép tải ảnh từ máy tính hoặc chọn tên tệp trong kho 735 ảnh mẫu.
 - **Minh họa kết quả trung gian minh bạch:**
   + Hiển thị Bounding Box, kích thước thực ($W_b, H_b$) và mặt nạ nhị phân tách đối tượng.
   + Vẽ trực quan GCH, RCH, TP và LBP theo đúng số chiều và phân vùng của cấu hình hiện tại.
 - **Tinh chỉnh trọng số trực tiếp (Dynamic Weights):** Cho phép người dùng kéo slider thay đổi trọng số của từng đặc trưng (Màu sắc, Dáng chai, Hoa văn nhãn) để trực tiếp quan sát sự thay đổi trong kết quả xếp hạng.
-- **Top 5 ảnh tương đồng nhất:** Hiển thị thứ hạng kèm % tương đồng, phân loại dòng rượu và điểm chi tiết từng đặc trưng.
+- **Top 5 ảnh tương đồng nhất:** Hiển thị tên ảnh, thứ hạng, điểm tương đồng và điểm chi tiết từng đặc trưng.
 - **Thời gian truy vấn:** Giao diện hiển thị thời gian đo thực tế cho mỗi truy vấn.
 
-Demo dùng `code/config.json`, mặc định C07231 với cả bốn trọng số dương. Khi đổi tham số trích xuất, chương trình tự dựng lại đặc trưng của 735 ảnh. Nếu giao diện đang mở, bấm **Nạp lại cấu hình và CSDL**. Xem `code/README.md` để đọc luồng mã, các trường cấu hình và cách kiểm thử. Kết quả so sánh cấu hình vẫn nằm riêng trong `cbir_experiment/output/summary.csv`, theo bộ điểm tham chiếu AI đã thống nhất.
+Demo đọc cấu hình từ `code/config.json`. Mỗi lần thay đổi ảnh hoặc cấu hình, chạy
+`python code/build_database.py` rồi mở demo hoặc bấm **Nạp lại dữ liệu đã cập nhật**.
+Ứng dụng chỉ đọc dữ liệu đã dựng; chương trình Python thực hiện việc cập nhật.
+Xem `code/README.md` để biết quy trình cập nhật, cấu trúc CSDL và kiểm thử.
+Bảng so sánh cấu hình vẫn nằm riêng trong `cbir_experiment/output/summary.csv`.

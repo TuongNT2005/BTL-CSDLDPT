@@ -5,16 +5,43 @@
     "close_kernel": 7
   },
   "features": {
-    "gch": { "hsv_bins": [12, 4, 4] },
-    "rch": { "hsv_bins": [8, 4, 4], "regions": 3 },
-    "tp": { "slices": 64 },
-    "lbp": { "lower_fraction": [2, 3] }
+    "gch": {
+      "hsv_bins": [
+        12,
+        4,
+        4
+      ]
+    },
+    "rch": {
+      "hsv_bins": [
+        8,
+        4,
+        4
+      ],
+      "regions": 3
+    },
+    "tp": {
+      "slices": 64
+    },
+    "lbp": {
+      "lower_fraction": [
+        2,
+        3
+      ]
+    }
   },
   "weights": {
     "gch": 0.1,
     "rch": 0.1,
     "tp": 0.4,
     "lbp": 0.4
+  },
+  "clustering": {
+    "enabled": true,
+    "n_clusters": 19,
+    "minimum_candidates": 100,
+    "max_iter": 100,
+    "seed": 0
   },
   "search": {
     "top_k": 5
