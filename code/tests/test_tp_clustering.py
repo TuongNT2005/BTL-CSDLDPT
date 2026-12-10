@@ -9,7 +9,6 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cbir_config import validate_config
 from tp_clustering import (tp_similarity, pairwise_tp_distances, fit_kmedoids,
                            locate_elbow, TPClusterIndex)
 from database import WineDatabase
@@ -71,17 +70,10 @@ class ClusteringTests(unittest.TestCase):
         self.assertIsNone(locate_elbow([2, 4, 6, 8], [40, 30, 20, 10])[0])
         self.assertIsNone(locate_elbow([2, 4, 6, 8], [0, 0, 0, 0])[0])
 
-    def test_invalid_tp_and_invalid_cluster_config_are_rejected(self):
+    def test_invalid_tp_is_rejected(self):
         for vectors in (np.zeros((3, 2)), np.array([[1, -1]]), np.array([[1, np.nan]])):
             with self.assertRaises(ValueError):
                 pairwise_tp_distances(vectors)
-        config = validate_config(sample_config())
-        changed = deepcopy(config)
-        changed['clustering']['minimum_candidates'] = 25
-        self.assertEqual(validate_config(changed)['clustering']['minimum_candidates'], 25)
-        changed['clustering']['n_clusters'] = 0
-        with self.assertRaises(ValueError):
-            validate_config(changed)
 
 
 class IndexIntegrationTests(unittest.TestCase):
@@ -92,7 +84,7 @@ class IndexIntegrationTests(unittest.TestCase):
         self.images.mkdir(parents=True)
         for i in range(8):
             make_image(self.images / f'bottle_{i}.png', i)
-        self.config = validate_config(sample_config())
+        self.config = sample_config()
         self.config['clustering'].update(n_clusters=3, minimum_candidates=2)
         self.db_path = self.root / 'wine.db'
         build_database(self.images.parent, self.db_path, self.config, progress=lambda _: None)

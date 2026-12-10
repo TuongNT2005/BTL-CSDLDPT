@@ -7,7 +7,6 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from database import WineDatabase
-from cbir_config import validate_config
 from build_database import build_database
 from evaluate_system import ranking_metrics
 from test_manual_update import sample_config, make_image
@@ -18,7 +17,7 @@ class DatabaseLayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for i in range(3):make_image(root / 'images' / f'{i}.jpg', i)
-            config = validate_config(sample_config())
+            config = sample_config()
             build_database(root / 'images', root / 'wine.db', config, progress=lambda _: None)
             db = WineDatabase(root / 'wine.db', config, read_only=True)
             with db.get_connection() as connection:
@@ -38,7 +37,7 @@ class DatabaseLayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for i in range(4):make_image(root / 'images' / f'{i}.jpg', i)
-            config = validate_config(sample_config())
+            config = sample_config()
             config['clustering']['n_clusters'] = 2
             build_database(root / 'images', root / 'wine.db', config, progress=lambda _: None)
             db = WineDatabase(root / 'wine.db', config)

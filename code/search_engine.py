@@ -26,7 +26,7 @@ from tp_clustering import tp_similarity, load_tp_index
 
 class WineSearchEngine:
     def __init__(self, db_path=None, config=None):
-        self.config = load_config()
+        self.config = load_config() if config is None else config
         self.dimensions = feature_dimensions(self.config)
         self.db_path = db_path or DATABASE_PATH
         self.db = WineDatabase(self.db_path, self.config, read_only=True)

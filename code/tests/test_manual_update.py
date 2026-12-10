@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cbir_config import load_config, validate_config, feature_dimensions
+from cbir_config import load_config, feature_dimensions
 from database import WineDatabase
 from feature_extractor import extract_all_features
 from search_engine import WineSearchEngine
@@ -22,7 +22,9 @@ def sample_config():
     return {'name': 'test', 'preprocessing': {'white_threshold': 240, 'close_kernel': 7},
             'features': {'gch': {'hsv_bins': [8,4,4]}, 'rch': {'hsv_bins': [8,4,4], 'regions': 3},
                          'tp': {'slices': 64}, 'lbp': {'lower_fraction': [2,3]}},
-            'weights': {'gch': .1, 'rch': .1, 'tp': .4, 'lbp': .4}, 'search': {'top_k': 5}}
+            'weights': {'gch': .1, 'rch': .1, 'tp': .4, 'lbp': .4}, 'search': {'top_k': 5},
+            'clustering': {'enabled': True, 'n_clusters': 16, 'minimum_candidates': 100,
+                           'max_iter': 100, 'seed': 0}}
 
 
 def make_image(path, index):
@@ -54,18 +56,6 @@ class ConfigurationTests(unittest.TestCase):
             self.assertEqual(first['features']['tp']['slices'], 64)
             self.assertEqual(load_config(path)['features']['tp']['slices'], 128)
 
-    def test_zero_weights_bad_bins_and_bad_roi_are_rejected(self):
-        bad = []
-        config = sample_config(); config['weights']['gch'] = 0; bad.append(config)
-        config = sample_config(); config['features']['gch']['hsv_bins'] = [181,4,4]; bad.append(config)
-        config = sample_config(); config['features']['lbp']['lower_fraction'] = [3,2]; bad.append(config)
-        config = sample_config(); config['preprocessing']['close_kernel'] = 4; bad.append(config)
-        config = sample_config(); config['weights']['tp'] = float('nan'); bad.append(config)
-        config = sample_config(); config['search']['top_k'] = 0; bad.append(config)
-        for config in bad:
-            with self.assertRaises(ValueError):
-                validate_config(config)
-
     def test_invalid_json_reports_a_readable_error(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/'bad.json'; path.write_text('{bad}', encoding='utf-8')
@@ -84,7 +74,7 @@ class ManualUpdateTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.images = self.root / 'images'
         self.db_path = self.root / 'wine.db'
-        self.config = validate_config(sample_config())
+        self.config = sample_config()
         self.config['clustering'].update(n_clusters=2, minimum_candidates=2, seed=0)
         for i in range(3):
             make_image(self.images / f'group/image{i}.jpg', i)

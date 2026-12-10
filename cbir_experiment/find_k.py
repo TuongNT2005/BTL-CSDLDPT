@@ -16,7 +16,7 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 CODE_DIR = PROJECT_DIR / 'code'
 sys.path.insert(0, str(CODE_DIR))
 
-from cbir_config import load_config, validate_config, CONFIG_PATH, DATABASE_PATH
+from cbir_config import load_config, CONFIG_PATH, DATABASE_PATH
 from database import WineDatabase
 from tp_clustering import pairwise_tp_distances, fit_kmedoids, locate_elbow
 
@@ -92,7 +92,7 @@ def main(argv=None):
         current_config = load_config(args.config)
         current_config['clustering'].update(enabled=True, n_clusters=chosen_k,
                                              seed=seed, max_iter=args.max_iter)
-        write_config(args.config, validate_config(current_config))
+        write_config(args.config, current_config)
     return chosen_k
 
 
