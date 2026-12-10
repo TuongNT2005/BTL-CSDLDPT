@@ -1,0 +1,94 @@
+{
+  "image": {
+    "stt": 699,
+    "old_path": "D:\\project\\BTL-CSDLDPT\\wine_images\\White wine\\wine_sze2017.jpg",
+    "new_filename": "wine_sze2017.png",
+    "result_path": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Sua_bong_day_wine_sze2017\\wine_sze2017.png",
+    "mask_path": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Sua_bong_day_wine_sze2017\\Mat_na_sau.png",
+    "support_mask_path": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\work\\review_fixed_735\\model_masks\\0699.png",
+    "before_bbox": [
+      163,
+      44,
+      317,
+      639
+    ],
+    "after_bbox": [
+      165,
+      44,
+      312,
+      612
+    ],
+    "before_bottle_pixels": 62713,
+    "after_bottle_pixels": 58132,
+    "background_whitened_pixels": 7519,
+    "removed_mask_pixels": 4581,
+    "protected_bottle_rgb_unchanged": true,
+    "cleanup_start_y": 566,
+    "white_threshold": 240,
+    "close_kernel": 7,
+    "limitation": "Reviewed estimate of the boundary on this image; not pixel-level ground truth or a general solution.",
+    "sha256": "be81e1f03325527d263de88268d41a60e69119a39fd2f26d60bed4715f9d1adc",
+    "current_path": "D:\\project\\BTL-CSDLDPT\\wine_images\\White wine\\wine_sze2017.png",
+    "backup_directory": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Sua_bong_day_wine_sze2017\\Ban_sao_truoc_khi_sua"
+  },
+  "verification": {
+    "workbook": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Ket_qua_735_anh_goc_khong_vien_RGB_va_vector_sua_STT699.xlsx",
+    "sheets": [
+      "Tách nền 735 ảnh",
+      "Thông tin xử lý",
+      "Thông tin vector",
+      "GCH",
+      "RCH",
+      "TP",
+      "LBP",
+      "So sánh kernel phép đóng"
+    ],
+    "dataset_images": 735,
+    "jpg_original": 714,
+    "png_rgb_lowered": 20,
+    "png_background_cleaned": 1,
+    "clusters": 19,
+    "features": {
+      "gch": {
+        "vectors": 735,
+        "dimensions": 192,
+        "all_values_match_database": true
+      },
+      "rch": {
+        "vectors": 735,
+        "dimensions": 384,
+        "all_values_match_database": true
+      },
+      "tp": {
+        "vectors": 735,
+        "dimensions": 64,
+        "all_values_match_database": true
+      },
+      "lbp": {
+        "vectors": 735,
+        "dimensions": 256,
+        "all_values_match_database": true
+      }
+    },
+    "total_feature_vectors": 2940,
+    "total_feature_values": 658560,
+    "all_database_paths_exist": true,
+    "other_workbook_cells_and_user_added_sheets_preserved": true,
+    "before_bbox": [
+      163,
+      44,
+      317,
+      639
+    ],
+    "after_bbox": [
+      165,
+      44,
+      312,
+      612
+    ]
+  },
+  "processing_script": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\work\\fix_sze2017_shadow.py",
+  "unchanged_pipeline": "code/preprocessor.py: segment_bottle, white_threshold=240, close_kernel=7",
+  "source_features": "code/feature_extractor.py; code/wine_database.db",
+  "previous_workbook_retained": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Ket_qua_735_anh_goc_khong_vien_RGB_va_vector.xlsx"
+}

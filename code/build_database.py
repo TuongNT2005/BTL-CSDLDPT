@@ -32,8 +32,6 @@ def build_database(images_root_dir=None, db_path=None, config=None, progress=pri
             filename=path.name, filepath=stored_path.as_posix(), width=width, height=height,
             bbox=features['prep']['bbox'], bottle_pixels=features['bottle_pixels'],
             gch=features['gch'], rch=features['rch'], tp=features['tp'], lbp=features['lbp']))
-        if number % 100 == 0 or number == len(images):
-            progress(f'  Đã trích xuất {number}/{len(images)} ảnh.')
 
     # 3. Phân cụm các vector TP vừa trích xuất.
     model = None

@@ -14,24 +14,38 @@
 
 ```
 BTL-CSDLDPT/
-├── Báo cáo/
-│   ├── BAO_CAO_HOAN_CHINH_CSDLDPT_NHOM26.md   <-- Báo cáo hoàn chỉnh từ Phần 1 đến Phần 5 dạng Markdown
-│   ├── Bao_cao_1_Lop1_Nhom26.docx             <-- Báo cáo Phần 1 & 2 ban đầu của nhóm
-│   └── [D23-Lớp 1]_Nhóm _26_Lần_1.pdf         <-- Bản nộp Phần 1 & 2
+├── Báo cáo/                   # Báo cáo môn học, đề bài và tài liệu mẫu tham khảo
+│   ├── Bao_cao_1_Lop1_Nhom26.docx
+│   ├── Bao_cao_2_Lop1_Nhom26.docx
+│   ├── Bao_cao_2_Lop1_Nhom26.pdf
+│   ├── [D23-Lớp 1]_Nhóm _26_Lần_1.pdf
+│   ├── [D22 lớp 4] Nhóm 13.pdf
+│   └── Đề bài.docx
+├── cbir_experiment/           # Thực nghiệm chấm điểm cấu hình và chọn K phân cụm
 ├── code/
-│   ├── config.json            # File duy nhất để chỉnh tham số đặc trưng và trọng số
+│   ├── config.json            # File duy nhất để chỉnh tham số đặc trưng, cụm và trọng số
 │   ├── cbir_config.py         # Đọc, kiểm tra cấu hình và tính số chiều vector
 │   ├── preprocessor.py        # FloodFill tách nền, Bounding Box và phân vùng theo cấu hình
 │   ├── feature_extractor.py   # GCH, RCH, TP, LBP nhận tham số từ config.json
+│   ├── tp_clustering.py       # Phân cụm K-Medoids trên TP và chọn cụm ứng viên
 │   ├── database.py            # SQLite: một bảng images chứa thông tin ảnh, bốn BLOB, mã cụm và cờ đại diện
 │   ├── search_engine.py       # Engine tìm kiếm tương đồng ma trận NumPy, kết hợp trọng số, Top-K
 │   ├── build_database.py      # Nạp cấu hình, trích đặc trưng, phân cụm và lưu vào SQLite
 │   ├── test_query.py          # Script kiểm thử truy vấn hình ảnh từ dòng lệnh (CLI)
 │   ├── evaluate_system.py     # Đánh giá luồng hiện tại bằng điểm tham chiếu: nDCG@5, P@5/10/20, thời gian
+│   ├── tests/                 # Bộ kiểm thử đơn vị cho DB, cập nhật thủ công và phân cụm TP
 │   ├── wine_database.db       # File CSDL SQLite chứa toàn bộ 735 ảnh và vector đặc trưng
+│   ├── README.md              # Tài liệu kỹ thuật quy trình cập nhật và lưu trữ CSDL
 │   └── app.py                 # Giao diện Web tương tác trực quan (Streamlit)
-├── cap_nhat_du_lieu.bat       # Chủ động tính lại toàn bộ đặc trưng và cụm TP
+├── docs/                      # Ghi chú kỹ thuật, giải thích mã nguồn và tài liệu tham khảo
+│   ├── dpt 2-2011.pdf
+│   ├── explain-code.md
+│   ├── note.md
+│   └── notes.docx
+├── query_dataset_100/         # Bộ 100 ảnh truy vấn nguồn & hồ sơ kiểm tra trùng (audit)
 ├── wine_images/               # Kho 735 ảnh chai rượu (Champagne, Port, Sherry, Spark, White wine)
+├── cap_nhat_du_lieu.bat       # Chủ động tính lại toàn bộ đặc trưng và cụm TP
+├── run_app.bat                # Khởi chạy ứng dụng Demo Web Streamlit
 └── README.md                  # Hướng dẫn cài đặt và sử dụng
 ```
 
@@ -57,7 +71,7 @@ python test_query.py --image "../wine_images/Champagne/champ_agr2.jpg" --top_k 5
 ### Bước 4: Khởi chạy Giao diện Web Demo trực quan (Streamlit)
 
 **Cách 1 (Đơn giản nhất):**  
-Click đúp chuột vào file `run_app.bat` ở thư mục gốc dự án hoặc thư mục `code/`.
+Click đúp chuột vào file `run_app.bat` ở thư mục gốc dự án.
 
 **Cách 2 (Dùng lệnh terminal):**  
 ```bash

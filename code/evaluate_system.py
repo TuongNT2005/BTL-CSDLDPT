@@ -52,7 +52,7 @@ def evaluate_system(db_path=None, input_dir=None, images_dir=None):
     averages = {name: float(np.mean([row[name] for row in measurements]))
                 for name in measurements[0]}
     print(f"Cấu hình: {engine.config['name']}; {len(queries)} truy vấn; {len(gallery)} ảnh kho")
-    print('Đánh giá theo bộ điểm tham chiếu hiện có, gồm điểm AI ước lượng.')
+    print('Đánh giá theo bộ điểm tham chiếu')
     print('Luồng tìm kiếm: ' + ('lọc cụm TP và xếp hạng' if engine.cluster_index is not None else 'quét toàn bộ'))
     print(f"{'nDCG@5':>10} {'P@5':>10} {'P@10':>10} {'P@20':>10} {'Ứng viên TB':>14} {'Truy vấn TB, ms':>18}")
     print(f"{averages['ndcg_at_5']:10.4f} {averages['precision_at_5']:10.4f} "

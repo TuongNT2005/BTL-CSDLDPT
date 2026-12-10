@@ -35,7 +35,7 @@ from cbir_config import load_config, feature_dimensions, config_key, PROJECT_DIR
 # Cấu hình trang Streamlit
 st.set_page_config(
     page_title="CBIR - Hệ CSDL Tìm Kiếm Ảnh Chai Rượu",
-    page_icon="🍷",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -283,7 +283,7 @@ def main():
             # Nút thực hiện tìm kiếm
             col_btn, col_info = st.columns([1, 3])
             with col_btn:
-                btn_search = st.button("🚀 BẮT ĐẦU TÌM KIẾM", type="primary", use_container_width=True)
+                btn_search = st.button("BẮT ĐẦU TÌM KIẾM", type="primary", use_container_width=True)
 
             trigger_search = (
                 btn_search or 

@@ -1,0 +1,238 @@
+{
+  "dataset": "wine_images",
+  "image_count": 735,
+  "original_jpg_count": 714,
+  "rgb_corrected_png_count": 20,
+  "artificial_outline_used": false,
+  "preprocessing": {
+    "white_threshold": 240,
+    "close_kernel": 7
+  },
+  "database": "code/wine_database.db",
+  "database_records": 735,
+  "tp_clusters": 19,
+  "feature_dimensions": {
+    "gch": 192,
+    "rch": 384,
+    "tp": 64,
+    "lbp": 256
+  },
+  "feature_vectors": 2940,
+  "feature_scalar_values": 658560,
+  "workbook": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\anh_tach_nen_sheet_dau_2026-12-09\\Ket_qua_735_anh_vector_kernel_va_anh_tach_nen.xlsx",
+  "backup_images": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\anh_kho_truoc_khi_khoi_phuc_khong_vien_2026-12-08_202757.zip",
+  "backup_database": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\wine_database_truoc_khi_khoi_phuc_khong_vien_2026-12-08_202757.db",
+  "rgb_corrections": [
+    {
+      "stt": 47,
+      "original": "wine_images/Champagne/champ_dem1.jpg",
+      "current": "wine_images/Champagne/champ_dem1.png",
+      "edited_pixels": 210,
+      "max_channel_reduction": 16,
+      "sha256": "de290c8f3dd0be305a873a80f142d6a4c16af201b5080f54296155065d4f2695"
+    },
+    {
+      "stt": 54,
+      "original": "wine_images/Champagne/champ_deu2020.jpg",
+      "current": "wine_images/Champagne/champ_deu2020.png",
+      "edited_pixels": 166,
+      "max_channel_reduction": 16,
+      "sha256": "704b9177f43a350d66034fa07f2a886c169e543e5f69107f64d8104096cf8986"
+    },
+    {
+      "stt": 77,
+      "original": "wine_images/Champagne/champ_ern1.jpg",
+      "current": "wine_images/Champagne/champ_ern1.png",
+      "edited_pixels": 159,
+      "max_channel_reduction": 16,
+      "sha256": "a0dafa938ec091846659be97d11e27bb46894f6c93a57621677d5b6931104437"
+    },
+    {
+      "stt": 107,
+      "original": "wine_images/Champagne/champ_hen7.jpg",
+      "current": "wine_images/Champagne/champ_hen7.png",
+      "edited_pixels": 195,
+      "max_channel_reduction": 16,
+      "sha256": "fc56e6c5766cb7e204e6df4c59581475ee77b05128b43369cee7afb5844d374c"
+    },
+    {
+      "stt": 138,
+      "original": "wine_images/Champagne/champ_lam2019.jpg",
+      "current": "wine_images/Champagne/champ_lam2019.png",
+      "edited_pixels": 645,
+      "max_channel_reduction": 16,
+      "sha256": "81f2079f9705b4bcb458248d48385ccb2ee7bc055d83f5ed169ce4a689a33a84"
+    },
+    {
+      "stt": 152,
+      "original": "wine_images/Champagne/champ_lau36.jpg",
+      "current": "wine_images/Champagne/champ_lau36.png",
+      "edited_pixels": 256,
+      "max_channel_reduction": 15,
+      "sha256": "667e56c8ce54050248534812422292360d8cdfa0af28a91fb5ab2c771ef4e597"
+    },
+    {
+      "stt": 182,
+      "original": "wine_images/Champagne/champ_moe27.jpg",
+      "current": "wine_images/Champagne/champ_moe27.png",
+      "edited_pixels": 330,
+      "max_channel_reduction": 16,
+      "sha256": "ec71ed44dedefd11b438dc6d5631a24634c89ae7d278d48a9201ab699ff0f338"
+    },
+    {
+      "stt": 185,
+      "original": "wine_images/Champagne/champ_moe42.jpg",
+      "current": "wine_images/Champagne/champ_moe42.png",
+      "edited_pixels": 704,
+      "max_channel_reduction": 16,
+      "sha256": "f3f2a0fdd37abad3b400fcffe019888f58751bc686cdc0e931acff1fd8c9f7da"
+    },
+    {
+      "stt": 207,
+      "original": "wine_images/Champagne/champ_pal5.jpg",
+      "current": "wine_images/Champagne/champ_pal5.png",
+      "edited_pixels": 329,
+      "max_channel_reduction": 16,
+      "sha256": "66bbd3c5297ddf49c86d76ebb1dde23902df8b37bcde6abade2d6c97a7e494c2"
+    },
+    {
+      "stt": 215,
+      "original": "wine_images/Champagne/champ_per2016v2.jpg",
+      "current": "wine_images/Champagne/champ_per2016v2.png",
+      "edited_pixels": 257,
+      "max_channel_reduction": 16,
+      "sha256": "12d76a87768a918c6a2190dfa13a50544d0853d9a4ad9055ba5f1e766118e968"
+    },
+    {
+      "stt": 225,
+      "original": "wine_images/Champagne/champ_pol1.jpg",
+      "current": "wine_images/Champagne/champ_pol1.png",
+      "edited_pixels": 365,
+      "max_channel_reduction": 16,
+      "sha256": "713979e984dbfec849d42e92468dfa979b6b9c0d7994bdf8ffbcd07941f14b8a"
+    },
+    {
+      "stt": 303,
+      "original": "wine_images/Port/port_gra16.jpg",
+      "current": "wine_images/Port/port_gra16.png",
+      "edited_pixels": 2783,
+      "max_channel_reduction": 16,
+      "sha256": "ea4cafc8c3700eec2c82b9de6736579d8a92ee4429ab9fc5f70f012ee35c8cf6"
+    },
+    {
+      "stt": 365,
+      "original": "wine_images/Sherry/sherry_hid10.jpg",
+      "current": "wine_images/Sherry/sherry_hid10.png",
+      "edited_pixels": 186,
+      "max_channel_reduction": 13,
+      "sha256": "bd43fe6a312b35ec776a067832399414b5da3f60d415b356d2503a1fa32eb13c"
+    },
+    {
+      "stt": 413,
+      "original": "wine_images/Spark/spark_bot3.jpg",
+      "current": "wine_images/Spark/spark_bot3.png",
+      "edited_pixels": 468,
+      "max_channel_reduction": 16,
+      "sha256": "1e4594cf93992227f4d9522eb8816f8a8f1468233120e2d99ea95ce4c03c6536"
+    },
+    {
+      "stt": 454,
+      "original": "wine_images/Spark/spark_wil1.jpg",
+      "current": "wine_images/Spark/spark_wil1.png",
+      "edited_pixels": 174,
+      "max_channel_reduction": 16,
+      "sha256": "cc4781de4878feb529ce149ba9e66da03b1b0b02b07d39f4082b37763ffadb04"
+    },
+    {
+      "stt": 536,
+      "original": "wine_images/White wine/wine_cre2024.jpg",
+      "current": "wine_images/White wine/wine_cre2024.png",
+      "edited_pixels": 183,
+      "max_channel_reduction": 16,
+      "sha256": "671631382a2be0c50633c7353abdcc63dc7e66646492c65ca09159338e808969"
+    },
+    {
+      "stt": 567,
+      "original": "wine_images/White wine/wine_gai2021v1.jpg",
+      "current": "wine_images/White wine/wine_gai2021v1.png",
+      "edited_pixels": 529,
+      "max_channel_reduction": 16,
+      "sha256": "4cb856b40bf981a1beb6e68b30416013d36f26f77bb83a9bf0815d30a89eb1a9"
+    },
+    {
+      "stt": 713,
+      "original": "wine_images/White wine/wine_tid2024.jpg",
+      "current": "wine_images/White wine/wine_tid2024.png",
+      "edited_pixels": 159,
+      "max_channel_reduction": 16,
+      "sha256": "b13e4abec14230092f45760cabd49e0d5c9011303d2fa8b48b812fd6adeea9a6"
+    },
+    {
+      "stt": 724,
+      "original": "wine_images/White wine/wine_vei2016.jpg",
+      "current": "wine_images/White wine/wine_vei2016.png",
+      "edited_pixels": 213,
+      "max_channel_reduction": 15,
+      "sha256": "a72af052f6956ecb8f2ac554eeb81db5f2367104e8cf8747abfa06bb1eb0342e"
+    },
+    {
+      "stt": 730,
+      "original": "wine_images/White wine/wine_whi2025.jpg",
+      "current": "wine_images/White wine/wine_whi2025.png",
+      "edited_pixels": 2552,
+      "max_channel_reduction": 16,
+      "sha256": "5dd4365368cfeb8c241b906b0374b8bb77404a05a64bf292a755573a8511768d"
+    }
+  ],
+  "background_corrected_png_count": 1,
+  "background_corrections": [
+    {
+      "stt": 699,
+      "original": "wine_images/White wine/wine_sze2017.jpg",
+      "current": "wine_images/White wine/wine_sze2017.png",
+      "background_whitened_pixels": 7519,
+      "original_bbox": [
+        163,
+        44,
+        317,
+        639
+      ],
+      "current_bbox": [
+        165,
+        44,
+        312,
+        612
+      ],
+      "sha256": "be81e1f03325527d263de88268d41a60e69119a39fd2f26d60bed4715f9d1adc",
+      "method": "Reviewed cached model boundary, 1-pixel guard; whiten only exterior background from y=566 down. Re-run original segmentation at threshold 240 with closing 7x7.",
+      "limitation": "Single-image preprocessing with an estimated boundary, not pixel-level ground truth or a general correction in segment_bottle.",
+      "audit": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Sua_bong_day_wine_sze2017\\audit.json",
+      "verification": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Sua_bong_day_wine_sze2017\\verification.json"
+    }
+  ],
+  "last_update_database_backup": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\wine_database_truoc_khi_sua_bong_day_STT699.db",
+  "kernel_comparison": {
+    "sheet": "So sánh kernel phép đóng",
+    "input_images": 12,
+    "mask_images": 72,
+    "white_threshold": 240,
+    "closing_kernel_sizes": [
+      0,
+      3,
+      5,
+      7,
+      9,
+      11
+    ],
+    "no_closing_definition": "Identity closing kernel=1; flood fill and largest-component retention are applied to every variant.",
+    "verification": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Cap_nhat_sheet_so_sanh_kernel\\verification.json"
+  },
+  "background_removed_excel_column": {
+    "sheet": "Tách nền 735 ảnh",
+    "column": "F",
+    "images": 735,
+    "format": "PNG with original transparent alpha",
+    "source_directory": "wine_images_no_background",
+    "verification": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\anh_tach_nen_sheet_dau_2026-12-09\\verification.json"
+  }
+}

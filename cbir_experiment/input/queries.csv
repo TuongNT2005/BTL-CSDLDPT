@@ -14,7 +14,7 @@ Q012,internal,query_images/Q012_champ_tel1.jpg,champ_tel1.jpg
 Q013,internal,query_images/Q013_port_cro2.jpg,port_cro2.jpg
 Q014,internal,query_images/Q014_port_cro2005v1.jpg,port_cro2005v1.jpg
 Q015,internal,query_images/Q015_port_cro2007.jpg,port_cro2007.jpg
-Q016,internal,query_images/Q016_port_gra16.jpg,port_gra16.jpg
+Q016,internal,../../wine_images/Port/port_gra16.jpg,port_gra16.jpg
 Q017,internal,query_images/Q017_port_gra2019.jpg,port_gra2019.jpg
 Q018,internal,query_images/Q018_port_nie18.jpg,port_nie18.jpg
 Q019,internal,query_images/Q019_port_nie24.jpg,port_nie24.jpg

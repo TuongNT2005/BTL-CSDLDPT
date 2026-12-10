@@ -1,12 +1,3 @@
-"""
-Module tiền xử lý ảnh chai rượu (Image Preprocessing)
-Thực hiện các bước:
-1. Tách đối tượng chai rượu ra khỏi nền trắng bằng thuật toán FloodFill và phân đoạn hình thái học.
-2. Tạo mặt nạ nhị phân M(x, y).
-3. Xác định hình chữ nhật bao quanh đối tượng (Bounding Box B).
-4. Phân chia chiều cao đối tượng thành các vùng ngang theo cấu hình.
-"""
-
 import cv2
 import numpy as np
 from pathlib import Path
@@ -17,11 +8,11 @@ def segment_bottle(img_bgr, white_threshold=240, close_kernel=7):
     """
     Phân đoạn đối tượng chai rượu trên nền trắng:
     - Tìm vùng nền trắng liên thông với 4 biên ngoài bằng FloodFill.
-    - Điền đầy bên trong chai (kể cả nhãn trắng) bằng thuật toán hình thái học và Connected Components.
+    - Điền đầy bên trong chai (kể cả nhãn trắng) bằng thuật toán hình thái học
     
     Args:
-        img_bgr: Ảnh đầu vào định dạng BGR (OpenCV)
-        white_threshold: Ngưỡng độ sáng xác định màu trắng của nền (mặc định 240)
+        img_bgr: Ảnh đầu vào định dạng BGR
+        white_threshold: Ngưỡng độ sáng xác định màu trắng của nền
         
     Returns:
         bottle_mask: Mặt nạ nhị phân uint8 (1: pixel thuộc chai, 0: pixel thuộc nền)
@@ -32,7 +23,7 @@ def segment_bottle(img_bgr, white_threshold=240, close_kernel=7):
     # 1. Xác định các pixel có màu trắng (cả 3 kênh B, G, R >= white_threshold)
     is_white = np.all(img_bgr >= white_threshold, axis=2).astype(np.uint8) * 255
     
-    # 2. Lan truyền (FloodFill) từ các đường biên ảnh để đánh dấu toàn bộ nền trắng bên ngoài
+    # 2. Loang từ các đường biên ảnh để đánh dấu toàn bộ nền trắng bên ngoài
     flood_mask = np.zeros((h + 2, w + 2), np.uint8)
     bg_flood = is_white.copy()
     
@@ -48,11 +39,11 @@ def segment_bottle(img_bgr, white_threshold=240, close_kernel=7):
     is_external_bg = (bg_flood == 128)
     bottle_mask = (~is_external_bg).astype(np.uint8)
     
-    # 3. Phép đóng hình thái học (Morphological Close) để hàn các khe nhỏ hoặc viền phản xạ
+    # 3. Phép đóng hình thái học để hàn các khe nhỏ hoặc viền phản xạ
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (close_kernel, close_kernel))
     bottle_mask = cv2.morphologyEx(bottle_mask, cv2.MORPH_CLOSE, kernel)
     
-    # 4. Giữ lại thành phần liên thông lớn nhất (loại bỏ nhiễu nhỏ bên ngoài nếu có)
+    # 4. Giữ lại thành phần liên thông lớn nhất
     num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(bottle_mask)
     if num_labels > 1:
         # label 0 là nền đen, nhãn 1..(num_labels-1) là các đối tượng
@@ -63,8 +54,6 @@ def segment_bottle(img_bgr, white_threshold=240, close_kernel=7):
     ys, xs = np.where(bottle_mask > 0)
     if len(ys) == 0:
         raise ValueError('Không tìm được chai trên nền ảnh. Hãy kiểm tra ảnh hoặc tham số tiền xử lý.')
-    if bottle_mask.mean() > .95:
-        raise ValueError('Mặt nạ chiếm gần toàn bộ ảnh; hãy kiểm tra nền trắng hoặc ngưỡng phân đoạn.')
         
     ymin, ymax = int(np.min(ys)), int(np.max(ys))
     xmin, xmax = int(np.min(xs)), int(np.max(xs))
@@ -73,14 +62,13 @@ def segment_bottle(img_bgr, white_threshold=240, close_kernel=7):
 
 
 def get_bottle_regions(bbox, region_count=None):
-    """Chia chiều cao chai thành các khoảng [start, stop) theo cấu hình."""
     if region_count is None:
         region_count = load_config()['features']['rch']['regions']
     xmin, ymin, xmax, ymax = bbox
     hb = ymax - ymin + 1
     wb = xmax - xmin + 1
     if region_count > hb:
-        raise ValueError('Số vùng RCH lớn hơn chiều cao chai.')
+        raise ValueError('Số vùng RCH lớn hơn chiều cao chai')
     
     boundaries = [ymin + i * hb // region_count for i in range(region_count + 1)]
     

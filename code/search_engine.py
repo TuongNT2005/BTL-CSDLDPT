@@ -19,14 +19,14 @@ import sqlite3
 from pathlib import Path
 from database import WineDatabase
 from feature_extractor import extract_all_features
-from cbir_config import (load_config, validate_config, feature_dimensions,
+from cbir_config import (load_config, feature_dimensions,
                          DATABASE_PATH)
 from tp_clustering import tp_similarity, load_tp_index
 
 
 class WineSearchEngine:
     def __init__(self, db_path=None, config=None):
-        self.config = load_config() if config is None else validate_config(config)
+        self.config = load_config()
         self.dimensions = feature_dimensions(self.config)
         self.db_path = db_path or DATABASE_PATH
         self.db = WineDatabase(self.db_path, self.config, read_only=True)

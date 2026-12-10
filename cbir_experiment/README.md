@@ -1,5 +1,18 @@
 # Thực nghiệm CBIR: đọc đầu vào, chạy cấu hình, in bảng kết quả
 
+Cả ba thực nghiệm chạy bằng lệnh trên terminal, không có giao diện Streamlit.
+Chạy từ thư mục gốc của dự án:
+
+```powershell
+python -X utf8 cbir_experiment/run.py --show 5
+python -X utf8 cbir_experiment/find_k.py
+python -X utf8 cbir_experiment/compare_search.py
+```
+
+Lệnh cuối so sánh quét toàn bộ và lọc cụm TP trên cùng 100 truy vấn, cùng
+cấu hình và cùng điểm tham chiếu. Bảng in nDCG@5, P@5, số ứng viên trung bình
+và thời gian truy vấn trung bình. Thời gian không gồm khởi động ứng dụng.
+
 ## Thực nghiệm riêng để chọn số cụm TP
 
 `find_k.py` thử số cụm bằng K-Medoids tự viết và chọn vùng Elbow trên chi

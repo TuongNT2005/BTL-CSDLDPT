@@ -1,0 +1,20 @@
+{
+  "output": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\anh_tach_nen_sheet_dau_2026-12-09\\Ket_qua_735_anh_vector_kernel_va_anh_tach_nen.xlsx",
+  "source": "C:\\Users\\OS\\Documents\\Codex\\2026-12-04\\files-mentioned-by-the-user-btl\\outputs\\Ket_qua_735_anh_va_vector_da_cap_nhat_so_sanh_kernel.xlsx",
+  "sheet": "Tách nền 735 ảnh",
+  "new_column": "F",
+  "header": "Ảnh đã tách nền (PNG)",
+  "cutout_images": 735,
+  "all_pngs_match_sources_byte_for_byte": true,
+  "all_rows_match_source_image_paths": true,
+  "transparent_alpha_preserved": true,
+  "other_seven_sheets_preserved_byte_for_byte": true,
+  "old_images_and_vector_data_preserved": true,
+  "old_styles_preserved": true,
+  "worksheet_image_anchors_before": 2205,
+  "worksheet_image_anchors_after": 2940,
+  "output_bytes": 84975458,
+  "output_sha256": "ea40052d3d0b5c7870adb46b0a945a580a554dfbd9338b82e509ec163df112ce",
+  "worksheet_structure_check_passed": true,
+  "formula_and_calculation_settings_check_passed": true
+}
