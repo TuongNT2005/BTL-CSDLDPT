@@ -1,4 +1,3 @@
-"""Đọc đúng 3 CSV đầu vào: cấu hình, danh sách query và điểm tham chiếu."""
 from pathlib import Path
 import csv
 import hashlib
@@ -14,7 +13,6 @@ CONFIG_COLUMNS = [
 
 
 def read_csv(path, required_columns):
-    """CSV dùng UTF-8 BOM để mở tiếng Việt trong Excel."""
     with Path(path).open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
         headers = reader.fieldnames or []
@@ -31,7 +29,6 @@ def sha256(path):
 
 
 def feature_parameters(config):
-    """Chuyển một dòng cấu hình thành tham số của bốn đặc trưng."""
     return {
         "gch": (config["gch_h"], config["gch_s"], config["gch_v"]),
         "rch": (config["rch_h"], config["rch_s"], config["rch_v"], config["rch_regions"]),
@@ -79,7 +76,6 @@ def load_configurations(path):
 
 
 def load_gallery(directory):
-    """Dùng tên tệp làm mã dễ đọc; bỏ các bản sao byte nếu có."""
     gallery, hashes, names = [], set(), set()
     paths = sorted(Path(directory).rglob("*"))
     for path in paths:
@@ -95,7 +91,6 @@ def load_gallery(directory):
         names.add(path.name)
     if not gallery:
         raise ValueError(f"Kho ảnh rỗng: {directory}")
-    # Hòa điểm được xử lý ổn định theo mã ảnh, không dựa vào loại rượu.
     return sorted(gallery, key=lambda item: item["sha256"])
 
 
@@ -126,7 +121,6 @@ def load_queries(path, gallery):
 
 
 def load_grades(path, queries, gallery):
-    """Điểm -1 nghĩa là thiếu/tự khớp; tuyệt đối không tự thay điểm thiếu thành 0."""
     rows = read_csv(path, ["query_id", "candidate_filename", "grade", "assessor_type"])
     query_index = {query["query_id"]: i for i, query in enumerate(queries)}
     image_index = {image["filename"]: j for j, image in enumerate(gallery)}

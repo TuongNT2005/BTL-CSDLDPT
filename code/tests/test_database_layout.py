@@ -1,4 +1,3 @@
-"""Kiểm tra cấu trúc CSDL gộp và cách tính chỉ số đánh giá."""
 from pathlib import Path
 import sys
 import tempfile

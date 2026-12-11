@@ -1,4 +1,3 @@
-"""Kiểm tra phép đo dùng chung, K-Medoids, lọc cụm và đồng bộ chỉ mục."""
 from copy import deepcopy
 from pathlib import Path
 import sys

@@ -1,4 +1,3 @@
-"""Tiền xử lý, trích xuất và so khớp bốn đặc trưng GCH/RCH/TP/LBP."""
 from pathlib import Path
 import math
 
@@ -7,7 +6,6 @@ import numpy as np
 
 
 def preprocess_image(path):
-    """Tách nền trắng, lấy thành phần lớn nhất và chuẩn bị các dữ liệu dùng chung."""
     image = cv2.imdecode(np.frombuffer(Path(path).read_bytes(), dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None or image.shape[:2] != (640, 480):
         raise ValueError(f"Ảnh cần đọc được và có kích thước 480×640: {path}")
@@ -35,7 +33,6 @@ def preprocess_image(path):
 
 
 def quantized_colors(prepared, bins):
-    """Lượng tử HSV thành chỉ số bin, dùng lại khi GCH/RCH dùng cùng số bin."""
     bins = tuple(bins)
     if bins not in prepared["color_cache"]:
         h, s, v = [prepared["hsv"][:, :, axis].astype(np.int32) for axis in range(3)]
@@ -85,7 +82,6 @@ def extract_tp(prepared, slice_count):
 
 
 def extract_lbp(prepared, fraction):
-    """LBP 8 bit; chỉ nhận tâm có toàn bộ 8 láng giềng nằm trong chai."""
     if prepared["lbp_cache"] is None:
         gray = prepared["gray"].astype(np.int32)
         height, width = gray.shape
@@ -111,7 +107,6 @@ def extract_lbp(prepared, fraction):
 
 
 def extract_feature(prepared, name, parameters):
-    """Một tên đặc trưng + một bộ tham số → một vector float32."""
     if name == "gch":
         vector = extract_gch(prepared, parameters)
     elif name == "rch":
@@ -128,7 +123,6 @@ def extract_feature(prepared, name, parameters):
 
 
 def compute_similarities(name, parameters, query_vector, gallery_matrix):
-    """Giữ công thức so khớp của demo; kết quả là một điểm cho mỗi ảnh kho."""
     minimum = np.minimum(gallery_matrix, query_vector)
     if name == "rch":
         regions = parameters[3]

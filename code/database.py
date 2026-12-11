@@ -1,4 +1,3 @@
-"""SQLite chỉ có bảng images: thông tin ảnh, bốn BLOB và mã cụm TP."""
 from contextlib import contextmanager
 from pathlib import Path
 import sqlite3
@@ -48,7 +47,6 @@ class WineDatabase:
 
     @contextmanager
     def get_connection(self):
-        """Tự commit hoặc rollback, sau đó đóng kết nối để không giữ khóa tệp."""
         if self.read_only:
             connection = sqlite3.connect(Path(self.db_path).resolve().as_uri() + '?mode=ro', uri=True)
         else:
@@ -69,12 +67,8 @@ class WineDatabase:
 
     def insert_image_record(self, filename, filepath, width, height, bbox,
                             bottle_pixels, gch, rch, tp, lbp):
-        """Ghi một ảnh và đủ bốn vector trên cùng một dòng, chưa gán cụm."""
-        blobs = []
-        for name, vector in {'gch': gch, 'rch': rch, 'tp': tp, 'lbp': lbp}.items():
-            if np.shape(vector) != (self.dimensions[name],) or not np.isfinite(vector).all():
-                raise ValueError(f'Vector {name} phải có {self.dimensions[name]} chiều và hữu hạn.')
-            blobs.append(np.ascontiguousarray(vector, dtype=np.float32).tobytes())
+        blobs = [np.ascontiguousarray(vector, dtype=np.float32).tobytes()
+                 for vector in (gch, rch, tp, lbp)]
         with self.get_connection() as connection:
             cursor = connection.execute('''
                 INSERT OR REPLACE INTO images (
@@ -97,7 +91,6 @@ class WineDatabase:
                     for name, size in self.dimensions.items()}
 
     def load_all_features_matrix(self, image_ids=None, cluster_ids=None, excluded_ids=()):
-        """Đọc vector theo ID/cụm; chỉ đọc toàn kho khi không truyền bộ lọc."""
         conditions, parameters = [], []
         for column, values in [('cluster_id', cluster_ids), ('id', image_ids)]:
             if values is not None:
@@ -117,15 +110,11 @@ class WineDatabase:
             rows = connection.execute(query, parameters).fetchall()
         if not rows:
             return self._empty_features()
-        vectors = {name: [] for name in self.dimensions}
-        for row in rows:
-            for name, size in self.dimensions.items():
-                vector = np.frombuffer(row[f'{name}_blob'], dtype=np.float32)
-                if vector.shape != (size,) or not np.isfinite(vector).all():
-                    raise ValueError(f"Vector {name} của {row['filename']} không đúng cấu hình; hãy chạy cap_nhat_du_lieu.bat.")
-                vectors[name].append(vector)
-        return [self._metadata(row) for row in rows], {
-            name: np.vstack(values) for name, values in vectors.items()}
+        vectors = {
+            name: np.vstack([np.frombuffer(row[f'{name}_blob'], dtype=np.float32) for row in rows])
+            for name in self.dimensions
+        }
+        return [self._metadata(row) for row in rows], vectors
 
     def load_features_by_clusters(self, cluster_ids, excluded_ids=()):
         return self.load_all_features_matrix(cluster_ids=cluster_ids, excluded_ids=excluded_ids)
@@ -134,7 +123,6 @@ class WineDatabase:
         return self.load_all_features_matrix(image_ids=list(image_ids))
 
     def load_metadata(self):
-        """Không SELECT các cột BLOB khi chỉ cần danh sách ảnh."""
         with self.get_connection() as connection:
             rows = connection.execute(f'SELECT {METADATA_COLUMNS} FROM images ORDER BY id').fetchall()
         return [self._metadata(row) for row in rows]
@@ -142,41 +130,22 @@ class WineDatabase:
     def load_tp_bank(self):
         with self.get_connection() as connection:
             rows = connection.execute('SELECT id, tp_blob FROM images ORDER BY id').fetchall()
-        if not rows:
-            raise ValueError('CSDL chưa có vector TP.')
         vectors = [np.frombuffer(row['tp_blob'], dtype=np.float32) for row in rows]
-        if any(vector.shape != (self.dimensions['tp'],) or not np.isfinite(vector).all()
-               or np.any(vector < 0) or not np.any(vector > 0) for vector in vectors):
-            raise ValueError('Vector TP trong CSDL không hợp lệ.')
         return np.array([row['id'] for row in rows], dtype=np.int64), np.stack(vectors)
 
     def save_clusters(self, image_ids, labels, medoid_ids):
-        """Ghi mã cụm và đánh dấu đúng một ảnh đại diện mỗi cụm trong một giao dịch."""
-        if len(image_ids) != len(labels):
-            raise ValueError('Số mã ảnh và nhãn cụm không khớp.')
-        pairs = sorted((int(image_id), int(label)) for image_id, label in zip(image_ids, labels))
-        if any(label < 0 for _, label in pairs):
-            raise ValueError('Nhãn cụm phải không âm.')
-        members = dict(pairs)
-        representatives = list(map(int, medoid_ids))
-        if (len(set(representatives)) != len(representatives)
-                or any(image_id not in members for image_id in representatives)
-                or sorted(members[image_id] for image_id in representatives)
-                   != list(range(len(representatives)))
-                or set(members.values()) != set(range(len(representatives)))):
-            raise ValueError('Mỗi cụm cần đúng một ảnh đại diện thuộc chính cụm đó.')
         with self.get_connection() as connection:
-            current = connection.execute('SELECT id, cluster_id FROM images ORDER BY id').fetchall()
-            if [row['id'] for row in current] != [image_id for image_id, _ in pairs]:
-                raise ValueError('Danh sách mã ảnh phân cụm không khớp CSDL.')
             connection.execute('UPDATE images SET is_medoid=0')
-            connection.executemany('UPDATE images SET cluster_id=? WHERE id=?',
-                                   [(label, image_id) for image_id, label in pairs])
-            connection.executemany('UPDATE images SET is_medoid=1 WHERE id=?',
-                                   [(image_id,) for image_id in representatives])
+            connection.executemany(
+                'UPDATE images SET cluster_id=? WHERE id=?',
+                [(int(label), int(image_id)) for image_id, label in zip(image_ids, labels)],
+            )
+            connection.executemany(
+                'UPDATE images SET is_medoid=1 WHERE id=?',
+                [(int(image_id),) for image_id in medoid_ids],
+            )
 
     def load_cluster_data(self):
-        """Đọc mã cụm của kho và chỉ đọc BLOB TP của các ảnh đại diện."""
         with self.get_connection() as connection:
             members = connection.execute('SELECT id, cluster_id FROM images ORDER BY id').fetchall()
             medoids = connection.execute('''
@@ -197,7 +166,6 @@ class WineDatabase:
                     cluster_counts=[dict(row) for row in clusters])
 
     def get_schema(self):
-        """Hiển thị đúng cấu trúc đang có, tránh chép lại SQL riêng trong giao diện."""
         with self.get_connection() as connection:
             rows = connection.execute("""
                 SELECT sql FROM sqlite_master WHERE sql IS NOT NULL

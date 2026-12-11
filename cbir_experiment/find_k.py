@@ -1,8 +1,3 @@
-"""Tìm K bằng chi phí K-Medoids và Elbow. Không đọc truy vấn hay điểm chấm.
-
-Ví dụ: python find_k.py --apply
-Chỉ --apply mới ghi K được đề xuất vào config.json của chương trình chính.
-"""
 from pathlib import Path
 import argparse
 import json
@@ -21,26 +16,22 @@ from database import WineDatabase
 from tp_clustering import pairwise_tp_distances, fit_kmedoids, locate_elbow
 
 
-# Sửa danh sách này để thay các giá trị K cần thử. Chỉ lưu trong RAM.
-K_VALUES = list(range(2, 101))  # K từ 2 đến 100, bước nhảy 1.
+K_VALUES = list(range(2, 101))
 
 
 def run_study(vectors, cluster_counts, seed=0, max_iter=100, progress=print):
-    """Mỗi K chạy một lần; dùng lại ma trận khoảng cách cho các K."""
     distances = pairwise_tp_distances(vectors)
     records = []
     for k in cluster_counts:
         model = fit_kmedoids(distances, k, seed, max_iter)
         records.append(dict(k=k, cost=model.cost))
 
-    # Cần tính xong cả dải K mới có hai đầu để dựng đường thẳng.
     first, last = records[0], records[-1]
     progress(f'{"K":>4} {"Chi phí ước tính":>20} {"Chi phí thực":>20} {"Chi phí giảm":>20}')
     progress('-' * 67)
     for row in records:
         x = (row['k'] - first['k']) / (last['k'] - first['k'])
         line_y = 1 - x
-        # line_y ở thang chuẩn hóa: đổi về thang chi phí gốc để so sánh.
         estimated_cost = last['cost'] + line_y * (first['cost'] - last['cost'])
         row['estimated_cost'] = estimated_cost
         row['cost_reduction'] = estimated_cost - row['cost']
@@ -49,7 +40,6 @@ def run_study(vectors, cluster_counts, seed=0, max_iter=100, progress=print):
 
 
 def write_config(path, config):
-    """Ghi qua tệp tạm để không để lại JSON dở dang khi bị ngắt."""
     path = Path(path)
     handle, temporary = tempfile.mkstemp(prefix='.config_', suffix='.json', dir=path.parent)
     try:

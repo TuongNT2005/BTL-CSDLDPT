@@ -1,9 +1,3 @@
-"""Đánh giá cấu hình hiện tại bằng điểm tham chiếu, không dùng loại rượu làm đáp án.
-
-Chạy: python evaluate_system.py
-Đọc cùng queries.csv và grades.csv của chương trình thực nghiệm; đo đúng
-luồng tìm kiếm hiện tại, bao gồm bước chọn cụm khi cấu hình bật phân cụm.
-"""
 from pathlib import Path
 import argparse
 import sys
@@ -19,7 +13,6 @@ from evaluate import prepare_reference
 
 
 def ranking_metrics(ranked_grades, idcg, discount):
-    """Ảnh chưa trả về không đóng góp điểm; IDCG vẫn lấy từ toàn kho hợp lệ."""
     ranked_grades = np.asarray(ranked_grades, dtype=np.int8)
     top = ranked_grades[:5]
     dcg = float(((2.0 ** top - 1) * discount[:len(top)]).sum())

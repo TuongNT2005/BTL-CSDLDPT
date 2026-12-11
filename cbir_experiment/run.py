@@ -1,4 +1,3 @@
-"""Đọc 3 đầu vào → chạy từng cấu hình có sẵn → xuất một bảng xếp hạng."""
 from pathlib import Path
 import argparse
 import csv
@@ -16,11 +15,6 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 def prepare_similarities(configs, queries, gallery, log=print):
-    """Tính mỗi đặc trưng/tham số một lần rồi dùng lại cho các bộ trọng số.
-
-    Ví dụ: 286 cấu hình chỉ khác trọng số đều dùng chung ma trận GCH [8,4,4].
-    Bộ nhớ đệm nằm trong RAM; không phát sinh thêm tệp cache.
-    """
     requested = set()
     for config in configs:
         for name, parameters in feature_parameters(config).items():
@@ -28,7 +22,6 @@ def prepare_similarities(configs, queries, gallery, log=print):
                 requested.add((name, parameters))
     requested = sorted(requested)
 
-    # 60 query nội bộ trùng byte với kho sẽ dùng lại vector ảnh nguồn.
     images = {image["sha256"]: image for image in gallery + queries}
     hashes = sorted(images)
     image_index = {digest: i for i, digest in enumerate(hashes)}
@@ -83,7 +76,6 @@ def run_experiment(input_dir, gallery_dir, output_path, log=print):
         if number % 500 == 0 or number == len(configs):
             log(f"  Đã đánh giá {number}/{len(configs)} cấu hình.")
 
-    # Chỉ sắp xếp các cấu hình đã được liệt kê; không sinh/thay đổi cấu hình ở đây.
     results.sort(key=lambda row: (-row["ndcg_at_5"], -row["precision_at_5"],
                                  -row["precision_at_10"], -row["precision_at_20"], row["config_id"]))
     ranked = [{"rank": rank, **row} for rank, row in enumerate(results, 1)]
@@ -100,7 +92,6 @@ def run_experiment(input_dir, gallery_dir, output_path, log=print):
 
 
 def print_table(results, show=20):
-    """Terminal in gọn; bảng CSV luôn chứa đầy đủ mọi dòng và mọi tham số."""
     displayed = results if show == 0 else results[:show]
     print("\nHạng  Mã          GCH       RCH          TP   LBP   w(GCH,RCH,TP,LBP)       nDCG@5  P@5")
     print("-" * 103)

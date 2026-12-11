@@ -1,5 +1,3 @@
-"""Đọc file cấu hình config.json và cung cấp đường dẫn, số chiều đặc trưng."""
-from copy import deepcopy
 from pathlib import Path
 import hashlib
 import json

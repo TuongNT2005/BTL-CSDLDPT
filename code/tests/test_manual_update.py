@@ -1,4 +1,3 @@
-"""Kiểm tra cập nhật chủ động trên kho ảnh tạm; không sửa config/ảnh/CSDL thật."""
 from copy import deepcopy
 from pathlib import Path
 import json
@@ -61,7 +60,6 @@ class ConfigurationTests(unittest.TestCase):
             path = Path(folder)/'bad.json'; path.write_text('{bad}', encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'Không đọc được cấu hình'):
                 load_config(path)
-
 
 
 from build_database import build_database

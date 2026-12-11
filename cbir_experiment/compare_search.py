@@ -1,8 +1,3 @@
-"""So sánh quét toàn bộ với lọc cụm TP trên cùng 100 ảnh truy vấn.
-
-Chạy từ thư mục gốc: python -X utf8 cbir_experiment/compare_search.py
-Chương trình chỉ in bảng kết quả trên terminal, không mở giao diện.
-"""
 from copy import deepcopy
 from pathlib import Path
 import sys
@@ -20,7 +15,6 @@ from evaluate import prepare_reference
 
 
 def evaluate_mode(config, queries, grades, reference, image_columns):
-    """Chạy từng truy vấn rồi lấy trung bình các chỉ số của một cách tìm kiếm."""
     engine = WineSearchEngine(config=config)
     measurements = []
     for row, query in enumerate(queries):
